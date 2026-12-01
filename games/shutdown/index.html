@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>이태원 셧다운 — ITAEWON SHUTDOWN</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { height:100%; background:#05060c; overflow:hidden;
+    font-family:'Pretendard','Apple SD Gothic Neo','Helvetica Neue',sans-serif;
+    -webkit-tap-highlight-color:transparent; }
+  #wrap { position:fixed; inset:0; }
+  canvas { display:block; width:100%; height:100%; touch-action:none; }
+  /* 오버레이 (타이틀 / 게임오버) */
+  #overlay { position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center; color:#eaf2ff;
+    background:
+      radial-gradient(120% 90% at 50% 32%, rgba(10,6,24,.45), rgba(3,4,10,.93)),
+      linear-gradient(180deg, rgba(120,18,90,.28), rgba(8,5,26,.6)),
+      url('museum.jpg') center 42%/cover no-repeat;
+    backdrop-filter:blur(1px); padding:24px; }
+  #overlay.hidden { display:none; }
+  .title { font-size:clamp(34px,8vw,76px); font-weight:900; letter-spacing:2px;
+    line-height:.98; color:#fff;
+    text-shadow:0 0 12px #ff2d7e,0 0 28px #ff2d7e88, 0 0 50px #7a1bff66; }
+  .title .en { display:block; font-size:clamp(13px,3vw,20px); font-weight:700;
+    letter-spacing:7px; margin-top:10px; color:#67f0ff; text-shadow:0 0 14px #18d4ff99; }
+  .tag { margin-top:18px; font-size:clamp(13px,3.4vw,17px); color:#b9c3e6; max-width:520px; line-height:1.5; }
+  .keys { margin-top:22px; font-size:13px; color:#8d96bd; line-height:1.9; }
+  .keys b { color:#ffd166; font-weight:700; }
+  .cta { margin-top:26px; font-size:clamp(15px,4vw,19px); font-weight:800; color:#0a0a12;
+    background:linear-gradient(90deg,#ffd166,#ff8e3c); border:none; border-radius:40px;
+    padding:14px 34px; cursor:pointer; letter-spacing:1px;
+    box-shadow:0 0 24px #ff8e3c66; animation:pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50%{ transform:scale(1.05); box-shadow:0 0 36px #ffae5caa; } }
+  .stat { font-size:clamp(15px,4vw,20px); color:#cdd6f7; margin-top:6px; }
+  .big { font-size:clamp(40px,11vw,90px); font-weight:900; color:#67f0ff;
+    text-shadow:0 0 18px #18d4ff88; line-height:1; }
+  .sub { font-size:12px; letter-spacing:3px; color:#7f88b0; margin-bottom:2px; }
+  .dead { font-size:clamp(26px,7vw,52px); font-weight:900; color:#ff3b6b;
+    text-shadow:0 0 18px #ff2d7e99; letter-spacing:2px; }
+  .footnote { position:absolute; bottom:14px; font-size:11px; color:#4a5172; letter-spacing:1px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game"></canvas>
+
+  <div id="overlay">
+    <div id="titleScreen">
+      <div class="title">이태원 셧다운<span class="en">ITAEWON&nbsp;&nbsp;SHUTDOWN</span></div>
+      <div class="tag">누명을 썼다. 도시가 닫히기 시작했다.<br>등 뒤로 밀려오는 <b style="color:#ff5c8a">봉쇄선</b>을, 멈추지 않는 무브로 따돌려라.</div>
+      <div class="keys">
+        <b>← →</b> 또는 <b>A D</b> · 차선 이동 &nbsp;|&nbsp; <b>↑ / Space</b> · 점프 &nbsp;|&nbsp; <b>↓ / S</b> · 슬라이드<br>
+        모바일: 좌우 스와이프 · 위로 스와이프 점프 · 아래로 스와이프 슬라이드
+      </div>
+      <button class="cta" id="startBtn">질주 시작 ▶</button>
+    </div>
+
+    <div id="overScreen" style="display:none;">
+      <div class="dead">잡혔다.</div>
+      <div class="sub" style="margin-top:22px;">DISTANCE</div>
+      <div class="big" id="finalScore">0</div>
+      <div class="stat">최고 콤보 <b id="finalCombo" style="color:#ffd166">0</b> · 최고 기록 <b id="bestScore" style="color:#67f0ff">0</b></div>
+      <button class="cta" id="retryBtn" style="margin-top:24px;">다시 달리기 ↺</button>
+    </div>
+  </div>
+  <div class="footnote">PROTOTYPE v0.1 — 이태원 일대 · 밤 · 네온 느와르</div>
+</div>
+
+<script>
+(() => {
+"use strict";
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const overlay = document.getElementById('overlay');
+const titleScreen = document.getElementById('titleScreen');
+const overScreen = document.getElementById('overScreen');
+
+// ---------- 사진 애셋 (폴더의 실제 사진 2장 활용) ----------
+const IMG = {};
+function loadImg(key, src){ const im = new Image(); const rec = {img:im, ready:false};
+  im.onload = () => { rec.ready = true; }; im.src = src; IMG[key] = rec; }
+function imgReady(k){ return IMG[k] && IMG[k].ready; }
+loadImg('museum','museum.jpg');     // K-Heritage 미디어 파사드 → 타이틀/전광판
+loadImg('fountain','fountain.jpg'); // 반포 무지개분수 야경 → 지평선 한강 스카이라인
+
+let W = 0, H = 0, DPR = 1;
+function resize(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = W * DPR; canvas.height = H * DPR;
+  canvas.style.width = W+'px'; canvas.style.height = H+'px';
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+// ---------- 의사 3D 투영 ----------
+// z: 깊이(0=플레이어 평면, 클수록 멀다). 차선 x: -1,0,1
+const ZMAX = 520;
+function horizonY(){ return H * 0.42; }
+function groundY(){ return H * 0.93; }
+function nearLane(){ return Math.min(W,900) * 0.165; }   // 가까운 평면에서 차선 간격(px)
+function proj(z){ return 1 / (1 + z * 0.0125); }          // 원근 계수 p (z=0 → 1)
+function gY(p){ return horizonY() + (groundY()-horizonY()) * p; }   // 지면 화면 y
+function sX(laneX, p){ return W/2 + laneX * nearLane() * p; }        // 화면 x
+
+// ---------- 게임 상태 ----------
+const State = { TITLE:0, PLAY:1, OVER:2 };
+let state = State.TITLE;
+let best = +(localStorage.getItem('itaewon_best')||0);
+document.getElementById('bestScore').textContent = best;
+
+const player = {
+  lane: 0, visLane: 0,         // 현재/표시 차선
+  jumpT: -1, slideT: -1,        // 동작 타이머(>=0 = 진행중)
+};
+const JUMP_DUR = 0.60, JUMP_H = 120;   // 점프 시간/높이(px)
+const SLIDE_DUR = 0.55;
+
+let obstacles = [];   // {z, lane, type}
+let signs = [];       // 길가 네온 간판(장식)
+let distance = 0;     // 누적 거리(점수)
+let speed = 0;        // z단위/초
+let combo = 0, maxCombo = 0;
+let flow = 0;         // 0..1 (질주 흐름)
+let lockdown = 0;     // 봉쇄선 압박 0(여유)..1(잡힘)
+let spawnZ = 0;       // 다음 장애물 스폰 깊이 카운터
+let signZ = 0;
+let shake = 0, redFlash = 0;
+let popups = [];      // "CLEAN!" 같은 화면 텍스트
+
+const OB_TYPES = ['ground','over','block'];
+
+function reset(){
+  player.lane = 0; player.visLane = 0; player.jumpT = -1; player.slideT = -1;
+  obstacles = []; signs = [];
+  distance = 0; speed = 175; combo = 0; maxCombo = 0; flow = 0; lockdown = 0.30;
+  spawnZ = 0; signZ = 0; shake = 0; redFlash = 0; popups = [];
+}
+
+// ---------- 입력 ----------
+function moveLane(d){ if(state!==State.PLAY) return; player.lane = Math.max(-1, Math.min(1, player.lane + d)); }
+function jump(){ if(state!==State.PLAY) return; if(player.jumpT<0 && player.slideT<0){ player.jumpT=0; sfx('jump'); } }
+function slide(){ if(state!==State.PLAY) return; if(player.slideT<0 && player.jumpT<0){ player.slideT=0; sfx('slide'); } }
+
+window.addEventListener('keydown', e=>{
+  const k = e.key.toLowerCase();
+  if(['arrowleft','arrowright','arrowup','arrowdown',' '].includes(k)) e.preventDefault();
+  if(state===State.PLAY){
+    if(k==='arrowleft'||k==='a') moveLane(-1);
+    else if(k==='arrowright'||k==='d') moveLane(1);
+    else if(k==='arrowup'||k==='w'||k===' ') jump();
+    else if(k==='arrowdown'||k==='s') slide();
+  } else {
+    if(k==='enter'||k===' ') startGame();
+  }
+});
+
+// 터치/스와이프
+let tStart=null;
+canvas.addEventListener('touchstart', e=>{ tStart = e.changedTouches[0]; }, {passive:true});
+canvas.addEventListener('touchend', e=>{
+  if(!tStart) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - tStart.clientX, dy = t.clientY - tStart.clientY;
+  if(state!==State.PLAY){ startGame(); tStart=null; return; }
+  if(Math.abs(dx) > Math.abs(dy)){
+    if(Math.abs(dx) > 24) moveLane(dx>0 ? 1 : -1);
+  } else {
+    if(dy < -24) jump(); else if(dy > 24) slide();
+  }
+  tStart=null;
+}, {passive:true});
+
+document.getElementById('startBtn').onclick = startGame;
+document.getElementById('retryBtn').onclick = startGame;
+
+function startGame(){
+  audioInit();
+  reset();
+  state = State.PLAY;
+  overlay.classList.add('hidden');
+}
+function gameOver(){
+  state = State.OVER;
+  sfx('caught');
+  const sc = Math.floor(distance/10);
+  if(sc > best){ best = sc; localStorage.setItem('itaewon_best', best); }
+  document.getElementById('finalScore').textContent = sc;
+  document.getElementById('finalCombo').textContent = maxCombo;
+  document.getElementById('bestScore').textContent = best;
+  titleScreen.style.display='none'; overScreen.style.display='block';
+  overlay.classList.remove('hidden');
+}
+
+// ---------- 사운드 (가벼운 WebAudio) ----------
+let actx=null;
+function audioInit(){ if(!actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(actx&&actx.state==='suspended') actx.resume(); }
+function tone(freq,dur,type='square',vol=0.12,slide=0){
+  if(!actx) return;
+  const t=actx.currentTime, o=actx.createOscillator(), g=actx.createGain();
+  o.type=type; o.frequency.setValueAtTime(freq,t);
+  if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(40,freq+slide),t+dur);
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+dur);
+}
+function sfx(kind){
+  if(!actx) return;
+  if(kind==='jump') tone(440,0.18,'square',0.10,260);
+  else if(kind==='slide') tone(220,0.22,'sawtooth',0.08,-120);
+  else if(kind==='clean') tone(880,0.10,'triangle',0.10,220);
+  else if(kind==='hit'){ tone(120,0.30,'square',0.18,-60); }
+  else if(kind==='caught'){ tone(90,0.7,'sawtooth',0.18,-50); }
+}
+
+// ---------- 업데이트 ----------
+function spawnObstacle(){
+  // 장애물 하나 스폰 — 같은 z에서 모든 차선을 막지 않도록 단일 스폰 위주
+  const lane = [-1,0,1][(Math.random()*3)|0];
+  const type = OB_TYPES[(Math.random()*3)|0];
+  obstacles.push({ z: ZMAX, lane, type, hit:false, passed:false });
+  // 가끔 두 번째(다른 차선) 추가하되 최소 한 차선은 비움
+  if(distance>900 && Math.random()<0.28){
+    let l2 = lane; while(l2===lane) l2 = [-1,0,1][(Math.random()*3)|0];
+    if(l2 !== 0 || lane !== 0){ // 가운데가 항상 열리도록 살짝 보정
+      obstacles.push({ z: ZMAX-10, lane:l2, type:OB_TYPES[(Math.random()*3)|0], hit:false, passed:false });
+    }
+  }
+}
+const SIGN_WORDS = ['이태원','BAR','케밥','24시','우사단로','CLUB','한남','노래방','HALAL','경리단','네온','PUB','포차','TATTOO'];
+const SIGN_COLORS = ['#ff2d7e','#18d4ff','#ffd166','#7a5bff','#3cff9e','#ff8e3c'];
+function spawnSign(){
+  const side = Math.random()<0.5 ? -1 : 1;
+  // 30% 확률로 폴더 사진을 쓰는 대형 미디어 파사드 전광판
+  if(Math.random() < 0.30){
+    signs.push({ z:ZMAX, x: side*(2.3+Math.random()*0.5),
+      photo: Math.random()<0.5 ? 'museum' : 'fountain',
+      color: '#67f0ff', yoff: 78+Math.random()*70 });
+    return;
+  }
+  signs.push({ z:ZMAX, x: side*(2.1+Math.random()*0.8),
+    word: SIGN_WORDS[(Math.random()*SIGN_WORDS.length)|0],
+    color: SIGN_COLORS[(Math.random()*SIGN_COLORS.length)|0],
+    h: 30+Math.random()*60, yoff: 40+Math.random()*120 });
+}
+
+function update(dt){
+  // 속도 램프(시간 압박 = 점점 빨라지고 봉쇄선이 다가옴)
+  speed = Math.min(430, 175 + distance*0.018);
+  distance += speed * dt;
+
+  // 표시 차선 부드럽게 이동(스냅감 있게)
+  player.visLane += (player.lane - player.visLane) * Math.min(1, dt*16);
+  // 동작 타이머
+  if(player.jumpT>=0){ player.jumpT+=dt; if(player.jumpT>=JUMP_DUR) player.jumpT=-1; }
+  if(player.slideT>=0){ player.slideT+=dt; if(player.slideT>=SLIDE_DUR) player.slideT=-1; }
+
+  // 스폰(거리 기반 간격 — 점점 촘촘)
+  const gap = Math.max(60, 150 - distance*0.012);
+  spawnZ += speed*dt;
+  if(spawnZ >= gap){ spawnZ = 0; spawnObstacle(); }
+  signZ += speed*dt;
+  if(signZ >= 90){ signZ = 0; if(Math.random()<0.85) spawnSign(); }
+
+  // 장애물 전진 + 충돌(플레이어 평면 z=0 통과 시 판정)
+  const jumpH = player.jumpT>=0 ? Math.sin(Math.PI*player.jumpT/JUMP_DUR)*JUMP_H : 0;
+  const isJump = jumpH > JUMP_H*0.33;
+  const isSlide = player.slideT>=0;
+  for(const o of obstacles){
+    const pz = o.z;
+    o.z -= speed*dt;
+    if(!o.passed && pz>0 && o.z<=0){
+      o.passed = true;
+      const sameLane = (o.lane === player.lane);
+      let cleared = true, clean = false;
+      if(sameLane){
+        if(o.type==='ground') { cleared = isJump; clean = isJump; }
+        else if(o.type==='over') { cleared = isSlide; clean = isSlide; }
+        else { cleared = false; } // block: 반드시 차선 변경
+      }
+      if(cleared){
+        combo++; maxCombo = Math.max(maxCombo, combo);
+        flow = Math.min(1, flow + 0.05);
+        let reward = 3.2 + Math.min(combo*0.18, 6);
+        if(clean){ reward += 3; addPopup('CLEAN!', '#67f0ff'); sfx('clean'); }
+        lockdown = Math.max(0, lockdown - reward*0.01);
+      } else {
+        combo = 0; flow = Math.max(0, flow-0.5);
+        lockdown = Math.min(1, lockdown + 0.22);
+        shake = 1; redFlash = 1; sfx('hit');
+        addPopup('잡힐 뻔!', '#ff3b6b');
+      }
+    }
+  }
+  obstacles = obstacles.filter(o => o.z > -40);
+
+  // 길가 간판 전진
+  for(const s of signs) s.z -= speed*dt;
+  signs = signs.filter(s => s.z > -30);
+
+  // 봉쇄선 상시 압박(시간 압박) + flow 소량 감쇠
+  const creep = (0.018 + distance*0.0000045);
+  lockdown = Math.min(1, lockdown + creep*dt*60*0.016);
+  flow = Math.max(0, flow - dt*0.12);
+
+  if(shake>0) shake = Math.max(0, shake - dt*3);
+  if(redFlash>0) redFlash = Math.max(0, redFlash - dt*2.2);
+  for(const p of popups){ p.t += dt; }
+  popups = popups.filter(p => p.t < 1.0);
+
+  if(lockdown >= 1) gameOver();
+}
+function addPopup(text,color){ popups.push({text,color,t:0}); }
+
+// ---------- 렌더 ----------
+function drawSky(){
+  const g = ctx.createLinearGradient(0,0,0,gY(0));
+  g.addColorStop(0,'#0a0718'); g.addColorStop(0.55,'#160d2e'); g.addColorStop(1,'#241038');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,horizonY()+4);
+  // 옅은 도시 헤이즈
+  const hz = ctx.createLinearGradient(0,horizonY()-90,0,horizonY()+10);
+  hz.addColorStop(0,'rgba(255,90,160,0)'); hz.addColorStop(1,'rgba(255,110,150,0.16)');
+  ctx.fillStyle=hz; ctx.fillRect(0,horizonY()-90,W,100);
+}
+function drawBackdrop(){
+  // 지평선 너머 한강 야경 = 반포 무지개분수 사진(어둡게 블렌드)
+  if(!imgReady('fountain')) return;
+  const im = IMG.fountain.img;
+  const par = -player.visLane * 16;
+  const dw = W + 80, dh = dw * im.height/im.width;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, 0, W, horizonY()); ctx.clip();
+  ctx.globalAlpha = 0.9;
+  // 사진의 중·하단(무지개분수+도시불빛)이 지평선 근처에 오도록 배치
+  ctx.drawImage(im, -40+par, horizonY()-dh*0.60, dw, dh);
+  ctx.globalAlpha = 1;
+  const g = ctx.createLinearGradient(0,0,0,horizonY());
+  g.addColorStop(0,'rgba(9,6,22,0.96)');
+  g.addColorStop(0.55,'rgba(16,9,36,0.42)');
+  g.addColorStop(1,'rgba(34,12,54,0.16)');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,horizonY());
+  ctx.restore();
+}
+function drawHills(){
+  const par = -player.visLane * 14;
+  // 언덕 실루엣
+  ctx.fillStyle='#0e0a1f';
+  ctx.beginPath(); ctx.moveTo(0,horizonY());
+  ctx.quadraticCurveTo(W*0.25+par, horizonY()-46, W*0.5+par, horizonY()-20);
+  ctx.quadraticCurveTo(W*0.78+par, horizonY()-58, W, horizonY()-26);
+  ctx.lineTo(W,horizonY()); ctx.closePath(); ctx.fill();
+  // 원경 빌딩 불빛
+  ctx.fillStyle='rgba(255,210,140,0.5)';
+  for(let i=0;i<46;i++){
+    const x=((i*83.7+ (distance*0.02))%W);
+    const y=horizonY()-8-((i*53)%30);
+    ctx.fillRect(x, y, 2, 2);
+  }
+  // 남산 + N서울타워 (이태원 시그니처)
+  const tx = W*0.70 + par*1.4;
+  ctx.strokeStyle='#2a2150'; ctx.fillStyle='#15102b';
+  ctx.fillRect(tx-3, horizonY()-150, 6, 130);                 // 타워 기둥
+  ctx.beginPath(); ctx.ellipse(tx, horizonY()-150, 13, 7, 0,0,Math.PI*2); ctx.fill(); // 전망대
+  ctx.fillStyle='#ff4d6d'; ctx.fillRect(tx-1.5, horizonY()-186, 3, 36);  // 첨탑
+  ctx.beginPath(); ctx.arc(tx, horizonY()-188, 3, 0, Math.PI*2);
+  ctx.fillStyle='#ff5c8a'; ctx.shadowColor='#ff2d7e'; ctx.shadowBlur=14; ctx.fill(); ctx.shadowBlur=0;
+  // 이슬람사원 돔 실루엣(우사단로 언덕)
+  const mx = W*0.20 + par*1.2;
+  ctx.fillStyle='#161030';
+  ctx.beginPath(); ctx.arc(mx, horizonY()-30, 16, Math.PI, 0); ctx.fill();
+  ctx.beginPath(); ctx.arc(mx, horizonY()-46, 5, 0, Math.PI*2); ctx.fill();
+  ctx.fillRect(mx-24, horizonY()-34, 3, 18); ctx.fillRect(mx+21, horizonY()-34, 3, 18); // 미나렛
+}
+function drawRoad(){
+  const pFar = proj(ZMAX);
+  const nl=-2.2, nr=2.2;
+  const nLY = gY(1), fLY = gY(pFar);
+  // 도로 면
+  const rg = ctx.createLinearGradient(0,fLY,0,nLY);
+  rg.addColorStop(0,'#0c0a18'); rg.addColorStop(1,'#13101f');
+  ctx.fillStyle=rg;
+  ctx.beginPath();
+  ctx.moveTo(sX(nl,1), nLY); ctx.lineTo(sX(nr,1), nLY);
+  ctx.lineTo(sX(nr,pFar), fLY); ctx.lineTo(sX(nl,pFar), fLY);
+  ctx.closePath(); ctx.fill();
+  // 젖은 노면 네온 반사 띠
+  ctx.globalAlpha=0.14; ctx.fillStyle='#ff5c8a';
+  ctx.fillRect(0, nLY-2, W, 3); ctx.globalAlpha=1;
+  // 가장자리 네온 라인
+  for(const e of [nl,nr]){
+    ctx.strokeStyle = e<0 ? '#18d4ff' : '#ff2d7e';
+    ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur=10; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(sX(e,1),nLY); ctx.lineTo(sX(e,pFar),fLY); ctx.stroke();
+  }
+  ctx.shadowBlur=0;
+  // 차선 점선(움직이는 대시 — 속도감)
+  ctx.fillStyle='rgba(180,200,255,0.5)';
+  const DASH=46;
+  for(const lx of [-0.5,0.5]){
+    for(let zd=0; zd<ZMAX; zd+=DASH){
+      let z = zd - (distance*0.55 % DASH);
+      if(z<2) z+=ZMAX;
+      const z2 = Math.min(z+DASH*0.5, ZMAX);
+      const p1=proj(z), p2=proj(z2);
+      ctx.beginPath();
+      ctx.moveTo(sX(lx-0.02,p1), gY(p1)); ctx.lineTo(sX(lx+0.02,p1), gY(p1));
+      ctx.lineTo(sX(lx+0.015,p2), gY(p2)); ctx.lineTo(sX(lx-0.015,p2), gY(p2));
+      ctx.closePath(); ctx.fill();
+    }
+  }
+}
+function drawSign(s){
+  const p = proj(s.z); if(p<=0) return;
+  const x = sX(s.x, p), baseY = gY(p);
+  // 사진 전광판
+  if(s.photo){
+    if(!imgReady(s.photo)) return;
+    const im = IMG[s.photo].img;
+    const w = 156*p, h = 100*p, poleY = baseY - s.yoff*p;
+    const bx = x-w/2, by = poleY-h;
+    ctx.strokeStyle='rgba(120,130,170,0.4)'; ctx.lineWidth=Math.max(1,3*p);
+    ctx.beginPath(); ctx.moveTo(x, baseY); ctx.lineTo(x, poleY); ctx.stroke();
+    ctx.save();
+    ctx.beginPath(); ctx.rect(bx,by,w,h); ctx.clip();
+    const ir = im.width/im.height, br = w/h;
+    let dw2,dh2; if(ir>br){ dh2=h; dw2=h*ir; } else { dw2=w; dh2=w/ir; }
+    ctx.drawImage(im, bx+(w-dw2)/2, by+(h-dh2)/2, dw2, dh2);
+    ctx.fillStyle='rgba(18,8,42,0.20)'; ctx.fillRect(bx,by,w,h);   // 살짝 어둡게
+    ctx.restore();
+    ctx.strokeStyle=s.color; ctx.shadowColor=s.color; ctx.shadowBlur=16*p; ctx.lineWidth=Math.max(1,2.5*p);
+    ctx.strokeRect(bx,by,w,h); ctx.shadowBlur=0;
+    return;
+  }
+  const w = 70*p, h = s.h*p, poleY = baseY - s.yoff*p;
+  // 기둥
+  ctx.strokeStyle='rgba(120,130,170,0.4)'; ctx.lineWidth=Math.max(1,3*p);
+  ctx.beginPath(); ctx.moveTo(x, baseY); ctx.lineTo(x, poleY); ctx.stroke();
+  // 간판 박스
+  ctx.fillStyle='rgba(8,6,18,0.85)';
+  ctx.fillRect(x-w/2, poleY-h, w, h);
+  ctx.strokeStyle=s.color; ctx.shadowColor=s.color; ctx.shadowBlur=14*p; ctx.lineWidth=Math.max(1,2*p);
+  ctx.strokeRect(x-w/2, poleY-h, w, h);
+  if(p>0.34){
+    ctx.fillStyle=s.color; ctx.font=`700 ${Math.round(15*p)}px sans-serif`;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(s.word, x, poleY-h/2);
+  }
+  ctx.shadowBlur=0;
+}
+function drawObstacle(o){
+  const p = proj(o.z); if(p<=0) return;
+  const x = sX(o.lane, p), baseY = gY(p);
+  const s = p;
+  if(o.type==='ground'){        // 쓰레기통/노점 카트 — 점프
+    const w=58*s, h=46*s;
+    ctx.fillStyle='#1a1330'; ctx.fillRect(x-w/2, baseY-h, w, h);
+    ctx.strokeStyle='#ffd166'; ctx.shadowColor='#ffd166'; ctx.shadowBlur=12*s; ctx.lineWidth=Math.max(1,2.5*s);
+    ctx.strokeRect(x-w/2, baseY-h, w, h);
+    ctx.fillStyle='rgba(255,209,102,0.18)'; ctx.fillRect(x-w/2, baseY-h*0.3, w, h*0.3);
+  } else if(o.type==='over'){    // 현수막/차양 — 슬라이드
+    const w=120*s, hh=baseY-78*s, th=26*s;
+    ctx.fillStyle='#1a1330'; ctx.fillRect(x-w/2, hh, w, th);
+    ctx.strokeStyle='#18d4ff'; ctx.shadowColor='#18d4ff'; ctx.shadowBlur=12*s; ctx.lineWidth=Math.max(1,2.5*s);
+    ctx.strokeRect(x-w/2, hh, w, th);
+    // 양쪽 기둥
+    ctx.beginPath(); ctx.moveTo(x-w/2,hh); ctx.lineTo(x-w/2,baseY); ctx.moveTo(x+w/2,hh); ctx.lineTo(x+w/2,baseY); ctx.stroke();
+  } else {                        // 배달 오토바이/벽 — 차선 변경
+    const w=70*s, h=70*s;
+    ctx.fillStyle='#241038'; ctx.fillRect(x-w/2, baseY-h, w, h);
+    ctx.strokeStyle='#ff2d7e'; ctx.shadowColor='#ff2d7e'; ctx.shadowBlur=14*s; ctx.lineWidth=Math.max(1,3*s);
+    ctx.strokeRect(x-w/2, baseY-h, w, h);
+    ctx.fillStyle='#ff2d7e'; ctx.font=`800 ${Math.round(22*s)}px sans-serif`;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    if(p>0.4) ctx.fillText('✕', x, baseY-h/2);
+  }
+  ctx.shadowBlur=0;
+}
+function drawPlayer(){
+  const p=1;
+  const x = sX(player.visLane, p);
+  const baseY = groundY();
+  const jumpH = player.jumpT>=0 ? Math.sin(Math.PI*player.jumpT/JUMP_DUR)*JUMP_H : 0;
+  const sliding = player.slideT>=0;
+  const bodyH = sliding ? 34 : 64, bodyW = sliding ? 50 : 30;
+  const topY = baseY - bodyH - jumpH;
+  // 그림자
+  ctx.fillStyle='rgba(0,0,0,0.45)';
+  ctx.beginPath(); ctx.ellipse(x, baseY+4, 26-jumpH*0.12, 7-jumpH*0.03, 0,0,Math.PI*2); ctx.fill();
+  // 네온 트레일(flow 높을수록 강함)
+  if(flow>0.1){
+    ctx.globalAlpha = 0.10 + flow*0.30; ctx.fillStyle='#67f0ff';
+    ctx.fillRect(x-bodyW/2-6, topY, bodyW+12, bodyH); ctx.globalAlpha=1;
+  }
+  // 몸체
+  const col = flow>0.6 ? '#67f0ff' : '#eaf2ff';
+  ctx.fillStyle='#0d1322'; ctx.strokeStyle=col; ctx.shadowColor=col; ctx.shadowBlur=16; ctx.lineWidth=3;
+  roundRect(x-bodyW/2, topY, bodyW, bodyH, 7); ctx.fill(); ctx.stroke();
+  // 머리
+  ctx.beginPath(); ctx.arc(x, topY-2, sliding?9:11, 0, Math.PI*2);
+  ctx.fillStyle='#0d1322'; ctx.fill(); ctx.stroke();
+  ctx.shadowBlur=0;
+}
+function roundRect(x,y,w,h,r){ ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+
+function drawLockdown(){
+  // 등 뒤 봉쇄선 = 화면 아래에서 차오르는 붉은 벽
+  const t = lockdown;
+  const wallH = H * (0.06 + t*0.42);
+  const g = ctx.createLinearGradient(0,H-wallH,0,H);
+  g.addColorStop(0,'rgba(255,40,90,0)');
+  g.addColorStop(0.5,`rgba(255,30,80,${0.18+t*0.4})`);
+  g.addColorStop(1,`rgba(255,20,60,${0.4+t*0.5})`);
+  ctx.fillStyle=g; ctx.fillRect(0,H-wallH,W,wallH);
+  // 봉쇄선 네온 라인 + 점멸
+  const pulse = 0.5 + 0.5*Math.sin(distance*0.05);
+  ctx.strokeStyle=`rgba(255,80,120,${0.5+0.5*pulse})`;
+  ctx.shadowColor='#ff2d7e'; ctx.shadowBlur=20; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(0,H-wallH); ctx.lineTo(W,H-wallH); ctx.stroke(); ctx.shadowBlur=0;
+  if(t>0.7){
+    ctx.fillStyle=`rgba(255,210,220,${(t-0.7)*2})`;
+    ctx.font='800 16px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='bottom';
+    ctx.fillText('⚠ 봉쇄선 접근 — 멈추지 마!', W/2, H-wallH-8);
+  }
+}
+function drawHUD(){
+  const sc = Math.floor(distance/10);
+  ctx.textAlign='left'; ctx.textBaseline='top';
+  // 거리/점수
+  ctx.fillStyle='#eaf2ff'; ctx.font='900 30px sans-serif';
+  ctx.shadowColor='#18d4ff'; ctx.shadowBlur=10; ctx.fillText(sc.toLocaleString(), 20, 18); ctx.shadowBlur=0;
+  ctx.fillStyle='#7f88b0'; ctx.font='700 11px sans-serif'; ctx.fillText('DISTANCE', 22, 52);
+  // 콤보
+  if(combo>1){
+    ctx.textAlign='right'; ctx.fillStyle='#ffd166'; ctx.font='900 26px sans-serif';
+    ctx.shadowColor='#ff8e3c'; ctx.shadowBlur=10; ctx.fillText('×'+combo, W-20, 20); ctx.shadowBlur=0;
+    ctx.fillStyle='#7f88b0'; ctx.font='700 11px sans-serif'; ctx.fillText('COMBO', W-22, 52);
+  }
+  // FLOW 게이지
+  const fw=Math.min(W*0.4,220), fx=W/2-fw/2, fy=20;
+  ctx.fillStyle='rgba(255,255,255,0.08)'; roundRect(fx,fy,fw,8,4); ctx.fill();
+  const fg=ctx.createLinearGradient(fx,0,fx+fw,0); fg.addColorStop(0,'#18d4ff'); fg.addColorStop(1,'#67f0ff');
+  ctx.fillStyle=fg; ctx.shadowColor='#18d4ff'; ctx.shadowBlur=flow>0.6?12:0;
+  roundRect(fx,fy,fw*flow,8,4); ctx.fill(); ctx.shadowBlur=0;
+  ctx.fillStyle='#7f88b0'; ctx.font='700 10px sans-serif'; ctx.textAlign='center';
+  ctx.fillText('FLOW', W/2, fy+12);
+  // 화면 팝업
+  for(const pp of popups){
+    const a = 1 - pp.t; const yy = H*0.42 - pp.t*40;
+    ctx.globalAlpha=a; ctx.fillStyle=pp.color; ctx.font='900 32px sans-serif';
+    ctx.textAlign='center'; ctx.shadowColor=pp.color; ctx.shadowBlur=14;
+    ctx.fillText(pp.text, W/2, yy); ctx.shadowBlur=0; ctx.globalAlpha=1;
+  }
+}
+
+function render(){
+  ctx.save();
+  if(shake>0){ const m=shake*8; ctx.translate((Math.random()-0.5)*m,(Math.random()-0.5)*m); }
+  drawSky();
+  drawBackdrop();
+  drawHills();
+  drawRoad();
+  // 멀리 있는 것부터(간판+장애물 z 내림차순)
+  const drawables = [...signs.map(s=>({z:s.z,kind:'sign',o:s})), ...obstacles.map(o=>({z:o.z,kind:'ob',o}))];
+  drawables.sort((a,b)=>b.z-a.z);
+  for(const d of drawables){ if(d.kind==='sign') drawSign(d.o); else drawObstacle(d.o); }
+  drawPlayer();
+  drawLockdown();
+  if(redFlash>0){ ctx.fillStyle=`rgba(255,30,70,${redFlash*0.28})`; ctx.fillRect(0,0,W,H); }
+  drawHUD();
+  ctx.restore();
+}
+
+// 타이틀 배경용 가벼운 데모 거리
+function renderTitleBG(){
+  drawSky(); drawBackdrop(); drawHills(); drawRoad();
+}
+
+// ---------- 루프 ----------
+let last = performance.now();
+function loop(now){
+  let dt = (now-last)/1000; last=now;
+  if(dt>0.05) dt=0.05;
+  if(state===State.PLAY){ update(dt); render(); }
+  else { distance += 30*dt; renderTitleBG(); } // 타이틀에서도 거리만 살짝 흘려 배경 움직임
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
