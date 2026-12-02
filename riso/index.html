@@ -516,11 +516,11 @@
   const THUMBS = { '비탈길의 그림자':'bitalgil', '남산 폐카페 살인사건':'namsan1993', '회나무로 13나길 길제':'gilje', '연탄불':'yeontan', 'KOHE 장소 수리반':'kohe', '핑크 비트 댄스':'pinkbeat', '산책자들 Walkers':'walkers', '우연의 픽셀 : 산책 직조기':'pixelweave', '파프리 콤퓨타세탁소':'laundry', '이태원 맨션':'mansion', '이태원 셧다운':'shutdown', 'B-SCENE: 동네의 다른 장면':'bscene', '폐카페 탈출하기!':'escape' };
   // 프로그램 소개 창: 영상 주소와 회차별 사진 파일을 받으면 여기에 넣는다(video는 유튜브 주소나 mp4, photos는 파일 경로 배열)
   const PROGRAM = { video:'', sessions:[
-    { t:'소리산책', when:'6/6, 7/5', d:'수업 장소까지 걸어온 길을 이야기하고 내레이션이 흐르는 사운드 저니 앱을 들으며 동네를 걸었다. 걷다가 목격한 사물을 나누고 별명과 명찰을 만들었다.', photos:[] },
+    { t:'소리산책', when:'6/6, 7/5', d:'수업 장소까지 걸어온 길을 이야기하고 내레이션이 흐르는 사운드 저니 앱을 들으며 동네를 걸었다. 걷다가 목격한 사물을 나누고 별명과 명찰을 만들었다.', photos:['photos/sound1.jpg', 'photos/sound2.jpg'] },
     { t:'이미지산책', when:'6/13, 7/12', d:'각자 찍어 온 동네 사진을 나누고 도형 카메라로 골목의 수상한 장면을 찍었다. 사진 속 누군가의 하루를 상상해 보았다.', photos:[] },
-    { t:'움직임산책', when:'6/20, 7/19', d:'도시를 산책하는 다른 존재를 상상하고 눈을 가린 채 걸었다. 보드게임 말판을 채우며 ‘도시에서 ○○하기’ 게임을 만들었다.', photos:[] },
-    { t:'게임산책', when:'6/27, 7/26', d:'거점을 다시 돌아보고 AI 바이브코딩으로 웹 게임을 만들었다. 만든 게임은 골목에 나가 직접 해 봤다.', photos:[] },
-    { t:'에움길 안내서', when:'7/4, 8/2', d:'사운드 저니를 직접 만들어 보고 게임을 완성했다. 마지막 날에는 강사와 참여자가 함께 완성된 에움길을 걸었다.', photos:[] } ] };
+    { t:'움직임산책', when:'6/20, 7/19', d:'도시를 산책하는 다른 존재를 상상하고 눈을 가린 채 걸었다. 보드게임 말판을 채우며 ‘도시에서 ○○하기’ 게임을 만들었다.', photos:['photos/move1.jpg', 'photos/move2.jpg'] },
+    { t:'게임산책', when:'6/27, 7/26', d:'거점을 다시 돌아보고 AI 바이브코딩으로 웹 게임을 만들었다. 만든 게임은 골목에 나가 직접 해 봤다.', photos:['photos/game1.jpg', 'photos/game2.jpg'] },
+    { t:'에움길 안내서', when:'7/4, 8/2', d:'사운드 저니를 직접 만들어 보고 게임을 완성했다. 마지막 날에는 강사와 참여자가 함께 완성된 에움길을 걸었다.', photos:['photos/guide1.jpg', 'photos/guide2.jpg'] } ] };
   const TOOLS = [['사운드 저니', BASE], ['도형 카메라', BASE + 'camera/'], ['캐릭터 메이커', BASE + 'character.html'], ['산책 기록', BASE + 'walk.html'], ['관찰 빙고', BASE], ['산책 교향곡', BASE], ['옥상 파쿠르', BASE + 'parkour.html']];
   const INSTR = [['도시 해킹', BASE + 'games/itaewon/index.html'], ['감시 놀이', BASE + 'games/itaewon/cctv.html'], ['손동작 콜라주', BASE + 'games/itaewon/hand.html'], ['숲속 미생물 탐험기', BASE + 'games/itaewon/microbe.html'], ['초현실 카메라 놀이', BASE + 'games/surreal/index.html']];
   // 거점 위치: 집을 중심으로 빙글빙글 돌아 나가는 소용돌이 위에 놓는다
