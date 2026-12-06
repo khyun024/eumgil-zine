@@ -635,11 +635,11 @@
   const ri = (r, a, b) => a + Math.floor(r() * (b - a + 1));
   // 픽셀 글씨: 글자를 작은 캔버스에 찍은 뒤 0과 1로 깎는다. heavy는 굵은 제목용
   const PXH = '"Black Han Sans","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif', PXL = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Nanum Gothic",sans-serif';
-  function pxBits(text, h, heavy = true, thr) { if (h < 17) heavy = false; if (thr == null) thr = heavy ? (h < 26 ? 140 : 100) : 115; const cv = document.createElement('canvas'), c = cv.getContext('2d', { willReadFrequently:true }), font = heavy ? `${h}px ${PXH}` : `700 ${h}px ${PXL}`;
-    c.font = font; const w = Math.ceil(c.measureText(text).width) + 6, H = Math.ceil(h * 1.5); cv.width = w; cv.height = H; c.font = font; c.textBaseline = 'alphabetic'; c.fillStyle = '#000'; c.fillText(text, 3, Math.round(h * 1.12));
-    const d = c.getImageData(0, 0, w, H).data; let bm = new Uint8Array(w * H); for (let i = 0; i < w * H; i++) bm[i] = d[i * 4 + 3] > thr ? 1 : 0;
-    // 굵은 제목은 획을 한두 칸 깎아서 글자 속공간이 메워지지 않게 한다
-    if (heavy && h >= 22) { const er = (q, dx, dy) => { const o = q.slice(); for (let y = 1; y < H - 1; y++) for (let x = 1; x < w - 1; x++) if (q[y * w + x] && (!q[y * w + x + dx] || !q[(y + dy) * w + x])) o[y * w + x] = 0; return o; }; bm = er(bm, 1, 1); if (h >= 36) bm = er(bm, -1, -1); }
+  // 픽셀 글자: 네 배 크기로 그린 뒤 칸마다 채워진 비율을 재서 찍는다. 작은 크기로 바로 그리면 획 가장자리가 울퉁불퉁해진다
+  function pxBits(text, h, heavy = true, thr) { if (h < 17) heavy = false; if (thr == null) thr = heavy ? .62 : .42; const S = 4, cv = document.createElement('canvas'), c = cv.getContext('2d', { willReadFrequently:true }), font = heavy ? `${h * S}px ${PXH}` : `700 ${h * S}px ${PXL}`;
+    c.font = font; const w = Math.ceil(c.measureText(text).width / S) + 6, H = Math.ceil(h * 1.5); cv.width = w * S; cv.height = H * S; c.font = font; c.textBaseline = 'alphabetic'; c.fillStyle = '#000'; c.fillText(text, 3 * S, Math.round(h * 1.12) * S);
+    const d = c.getImageData(0, 0, w * S, H * S).data, bm = new Uint8Array(w * H), W4 = w * S, full = S * S * 255;
+    for (let y = 0; y < H; y++) for (let x = 0; x < w; x++) { let q = 0; for (let j = 0; j < S; j++) { let o = ((y * S + j) * W4 + x * S) * 4 + 3; for (let i = 0; i < S; i++, o += 4) q += d[o]; } bm[y * w + x] = q / full > thr ? 1 : 0; }
     const on = (x, y) => bm[y * w + x] === 1; let x0 = w, x1 = -1, y0 = H, y1 = -1;
     for (let y = 0; y < H; y++) for (let x = 0; x < w; x++) if (on(x, y)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     if (x1 < 0) return { w:1, h:1, rows:['.'] }; const rows = []; for (let y = y0; y <= y1; y++) { let q = ''; for (let x = x0; x <= x1; x++) q += on(x, y) ? '#' : '.'; rows.push(q); } return { w:x1 - x0 + 1, h:rows.length, rows }; }
@@ -884,8 +884,8 @@
   [[0, 0], [628, 0], [0, 164], [628, 164]].forEach(([x, y]) => blk(cart, x, y, 12, 12, PR)); for (let x = 20; x < 620; x += 12) { blk(cart, x, 7, 6, 3, PB, { opacity:.5 }); blk(cart, x, 166, 6, 3, PB, { opacity:.5 }); }
   const cartT = el('g', { transform:'translate(24 22)' }, cart); let cartS = '';
   function renderCart() { const full = visited.length >= TOTAL, key = full ? 'f' : 'p'; if (cartS === key) return; cartS = key; cartT.innerHTML = '';
-    if (full) { const a = pxSvg(cartT, '나만의 에움길', 22, 2, PB), b = pxBits('완성', 22), g = el('g', { transform:`translate(${a.w + 22} -3) rotate(-4 ${b.w} ${b.h})` }, cartT); blk(g, 4, 4, b.w * 2 + 16, b.h * 2 + 12, PR, { opacity:.3 }); blk(g, 0, 0, b.w * 2 + 16, b.h * 2 + 12, PR); pxRuns(b, (i, j, n) => blk(g, 8 + i * 2, 6 + j * 2, n * 2 + .1, 2.1, PW)); }
-    else pxSvg(cartT, '나의 에움길 지도', 22, 2, PB); }
+    if (full) { const a = pxSvg(cartT, '나만의 에움길', 44, 1, PB), b = pxBits('완성', 44), g = el('g', { transform:`translate(${a.w + 22} -3) rotate(-4 ${b.w} ${b.h})` }, cartT); blk(g, 4, 4, b.w + 16, b.h + 12, PR, { opacity:.3 }); blk(g, 0, 0, b.w + 16, b.h + 12, PR); pxRuns(b, (i, j, n) => blk(g, 8 + i, 6 + j, n + .1, 1.1, PW)); }
+    else pxSvg(cartT, '나의 에움길 지도', 44, 1, PB); }
   const cartL1 = el('text', { x:24, y:98, 'font-size':17 }, cart), cartL2 = el('text', { x:24, y:123, 'font-size':17 }, cart);
   { const k = el('g', { transform:'translate(24 140)' }, cart); cartKey = el('path', { d:'M0 6 H60', stroke:C.grey, 'stroke-width':10, 'stroke-dasharray':'12 4' }, k); const a = el('text', { x:72, y:11, 'font-size':15 }, k); a.textContent = '내가 걸은 길'; el('path', { d:'M230 6 H290', fill:'none', stroke:'#4F5CB8', 'stroke-width':3.5, 'stroke-dasharray':'3 9', 'stroke-linecap':'round' }, k); const b = el('text', { x:302, y:11, 'font-size':15 }, k); b.textContent = '파란 점선 = 앱이 알려준 지름길'; }
 
@@ -1169,10 +1169,10 @@
   // 지도 전체 보기에서만 보이는 참여자 결과물 목록
   const legG = el('g', { class:'ov-only', transform:'translate(30 250)' }, map);
   function renderLegend() { legG.innerHTML = ''; const RH = 44, H = 100 + TOTAL * RH, Wd = 446; blk(legG, 12, 12, Wd, H, PB, { opacity:.24 }); el('rect', { width:Wd, height:H, fill:PW, stroke:PB, 'stroke-width':4, 'shape-rendering':'crispEdges' }, legG);
-    pxSvg(legG, '참여자 결과물', 18, 2, PB, true, 20, 20); const c = el('text', { x:Wd - 20, y:52, 'text-anchor':'end', 'font-size':25, 'font-weight':600, style:'fill:#D2644E' }, legG); c.textContent = `${visited.length} / ${TOTAL}`; for (let x = 18; x < Wd - 18; x += 12) blk(legG, x, 70, 6, 4, PB);
+    pxSvg(legG, '참여자 결과물', 36, 1, PB, true, 20, 20); const c = el('text', { x:Wd - 20, y:52, 'text-anchor':'end', 'font-size':25, 'font-weight':600, style:'fill:#D2644E' }, legG); c.textContent = `${visited.length} / ${TOTAL}`; for (let x = 18; x < Wd - 18; x += 12) blk(legG, x, 70, 6, 4, PB);
     TOWERS.forEach((tw, i) => { const y = 112 + i * RH, ok = planted(tw.id); if (ok) { blk(legG, 24, y - 22, 32, 32, PR); blk(legG, 21, y - 25, 32, 32, PB); } else el('rect', { x:22, y:y - 24, width:30, height:30, fill:'none', stroke:'#B9B6AC', 'stroke-width':2, 'stroke-dasharray':'4 4', 'shape-rendering':'crispEdges' }, legG); const n = el('text', { x:37, y:y - 8, 'text-anchor':'middle', 'dominant-baseline':'central', 'font-size':18, 'font-weight':600, style:ok ? 'fill:#F7F6F2' : 'fill:#B9B6AC' }, legG); n.textContent = tw.n;
       const nm = el('text', { x:68, y, 'font-size':24, style:ok ? '' : 'fill:#B9B6AC' }, legG); nm.textContent = ok ? tw.name.replace('이태원 ', '') : '아직 찾지 못함'; if (ok) { const q = el('tspan', { dx:12, 'font-size':17, style:'fill:#5C5B57' }, nm); q.textContent = COHORTS[tw.cohort].name; } }); }
-  function doneTitle(t) { const b = $('#doneTitle'); if (b.dataset.t === t) return; b.dataset.t = t; b.innerHTML = ''; b.setAttribute('aria-label', t); b.appendChild(pxCanvas(t, 18, PB, 2)); }
+  function doneTitle(t) { const b = $('#doneTitle'); if (b.dataset.t === t) return; b.dataset.t = t; b.innerHTML = ''; b.setAttribute('aria-label', t); b.appendChild(pxCanvas(t, 36, PB, 1)); }
   function replayBtn(on) { const b = $('#replayBtn'), sv = b.querySelector('svg'), n = ico(on ? 'stop' : 'play', 2); if (sv) sv.replaceWith(n); b.querySelector('span').textContent = on ? '멈추기' : '처음부터 다시 보기'; b.classList.toggle('on', on); }
   // 모든 거점을 돌았을 때: 지도가 가운데부터 번져 나가며 다 드러나고, 내가 걸은 길을 담은 '나만의 에움길 완성' 카드가 찍힌다
   let fin = false, finSeen = false, finT = 0, finAt = 0;
@@ -1189,7 +1189,7 @@
     items.forEach(([d, it], i) => setTimeout(() => { it.on = true; it.n.classList.add('on'); if (it.tower) it.tower.seen = true; if (it.enc) it.enc.seen = true; }, 350 + i / Math.max(1, items.length) * 2300));
     const sc = shortcut(), st = Math.round(trailLen / 8), scs = Math.round(sc / 8), ratio = sc > 0 && trailLen >= sc ? (trailLen / sc).toFixed(1) : null;
     { const m = $('#fmini'); m.innerHTML = ''; m.appendChild(miniMap()); }
-    { const t = $('#fttl'), u = innerWidth < 560 ? 2 : 3, r = document.createElement('span'); t.innerHTML = ''; t.appendChild(pxCanvas('나만의 에움길', 20, PB, u)); r.className = 'fred'; r.appendChild(pxCanvas('완성', 20, PW, u)); t.appendChild(r); }
+    { const t = $('#fttl'), u = innerWidth < 560 ? 2 : 3, r = document.createElement('span'); t.innerHTML = ''; t.appendChild(pxCanvas('나만의 에움길', 20 * u, PB, 1)); r.className = 'fred'; r.appendChild(pxCanvas('완성', 20 * u, PW, 1)); t.appendChild(r); }
     { const ul = $('#fst'); ul.innerHTML = ''; [['foot', st.toLocaleString(), '걸음'], ...(ratio ? [['loop', '×' + ratio, '에움']] : []), ['tower', `${visited.length} / ${TOTAL}`, '거점'], ['cat', `${met.length} / ${ENC.length}`, '조우']].forEach(([i, v, l]) => { const li = document.createElement('li'); li.appendChild(ico(i, 2)); li.insertAdjacentHTML('beforeend', `<b>${esc(v)}</b>${esc(l)}`); ul.appendChild(li); }); }
     $('#finSub').textContent = ratio ? `지름길로는 ${scs.toLocaleString()}걸음, 돌아서 온 길은 ${st.toLocaleString()}걸음. ${KN} 곳에 다 닿았다. 이 길은 당신만 걸었다.` : `${KN} 곳을 모두 돌았다. 이 길은 당신만 걸었다.`;
     const cf = $('#fconf'); cf.innerHTML = ''; for (let i = 0; i < 70; i++) { const d = document.createElement('i'), z = 6 + Math.floor(Math.random() * 3) * 4; d.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;width:${z}px;height:${z}px;background:${[PB, PR, roadCol, PB, PR, PW][i % 6]};${i % 6 === 5 ? 'outline:2px solid ' + PB + ';outline-offset:-2px;' : ''}animation-duration:${(2.6 + Math.random() * 2.6).toFixed(2)}s;animation-delay:${(2.3 + Math.random() * 1.8).toFixed(2)}s`; cf.appendChild(d); }
@@ -1383,12 +1383,12 @@
       B.rect(cx - 19, cy - 26, 38, 30, 'W'); B.rows(ICO.house, cx, cy + 2, 3); B.rows(SPR.walk0, cx + 26, cy + 6, 2);
       // 제목: 왼쪽 위, 굵은 파랑. 부제는 붉은 띠 위에 종이색
       const x0 = 10; let hT = Math.max(16, Math.min(34, Math.round(LH * (port ? .1 : .17)))), t1, t2; for (;;) { t1 = pxBits('수상한', hT); t2 = pxBits('산책클럽', hT); if (Math.max(t1.w, t2.w) <= LW * (port ? .88 : .47) - x0 || hT <= 14) break; hT -= 2; }
-      const tw = Math.max(t1.w, t2.w), gap = Math.max(3, Math.round(hT * .16)), y1 = 11, y2 = y1 + t1.h + gap, sH = Math.max(9, Math.round(hT * .46)), sb = pxBits('에-움-길 우회로 404', sH, false), ys = y2 + t2.h + gap + 2;
+      const tw = Math.max(t1.w, t2.w), gap = Math.max(3, Math.round(hT * .16)), y1 = 11, y2 = y1 + t1.h + gap, sH = Math.max(12, Math.round(hT * .46)), sb = pxBits('에-움-길 우회로 404', sH, false), ys = y2 + t2.h + gap + 2;
       B.rect(x0 - 3, y1 - 3, Math.max(tw, sb.w + 8) + 8, ys + sb.h + 6 - y1 + 4, 'W'); B.text(t1, x0, y1, 'B').text(t2, x0, y2, 'B'); B.rect(x0, ys - 3, sb.w + 8, sb.h + 6, 'R').text(sb, x0 + 4, ys, 'W');
       for (let x = x0 + sb.w + 12; x < x0 + tw; x += 4) B.rect(x, ys + sb.h, 2, 2, 'B');
       return B.url(); }
     // 접힌 겉면: 지도 이름표
-    function paintBack(w, h) { const B = Board(w, h), aw = w - 18, ah = h - 12, sub = hT => pxBits('에-움-길 우회로 404', Math.max(8, Math.round(hT * .42)), false); frame(B, 2);
+    function paintBack(w, h) { const B = Board(w, h), aw = w - 18, ah = h - 12, sub = hT => pxBits('에-움-길 우회로 404', Math.max(12, Math.round(hT * .46)), false); frame(B, 2);
       // 한 줄(집 아이콘 + 제목, 아래 붉은 띠)과 두 줄 가운데 맞춤 중 글씨가 더 커지는 쪽을 고른다
       let A = null, Bm = null;
       for (let hT = 44; hT >= 12 && !A; hT--) { const t = pxBits('수상한 산책클럽', hT), sb = sub(hT), k = Math.max(2, Math.round(hT / 9)), iw = 11 * k + Math.round(hT * .35); if (t.w + iw <= aw && Math.max(t.h, 9 * k) + 4 + sb.h + 6 <= ah) A = { hT, t, sb, k, iw }; }
