@@ -442,6 +442,12 @@
   .arch .pgrid span{position:absolute;left:0;bottom:0;background:var(--pb);color:var(--sheet);font-size:10.5px;font-weight:600;line-height:1.6;padding:0 5px}
   .arch .pgrid button:hover img{opacity:.86}
   .arch .pgrid button:focus-visible{outline:3px solid var(--pr);outline-offset:-3px}
+  .arch .pgrid.tall button{aspect-ratio:3/4}
+  /* 기획: 왼쪽에 질문과 글, 오른쪽에 사진 두 장 */
+  .arch .pwhy{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,380px);gap:14px 30px;align-items:start}
+  .arch .pwhy p{margin:0 0 10px;font-size:14px;line-height:1.7}
+  .arch .pwhy .pq{margin:2px 0 14px;padding:2px 0 2px 14px;border-left:4px solid var(--pb);font-size:clamp(18px,2.2vw,22px);font-weight:700;line-height:1.45;color:var(--pb)}
+  .arch .pwhy .pgrid{grid-template-columns:1fr 1fr}
   .arch .roster{display:grid;grid-template-columns:auto 1fr;gap:14px 20px;font-size:13.5px;margin:6px 0 0;max-width:900px}
   .arch .roster dt{font-weight:700;font-size:15px}
   .arch .roster dt small{display:block;font-weight:500;font-size:11.5px;line-height:1.5;color:var(--pb)}
@@ -458,7 +464,7 @@
   .pview .px{top:10px;right:12px}
   .pview .pp{left:12px;top:50%;transform:translateY(-50%)}
   .pview .pn{right:12px;top:50%;transform:translateY(-50%)}
-  @media (max-width:760px){ .arch .srow{grid-template-columns:1fr;padding:14px 0 16px} .arch .pgrid{grid-template-columns:repeat(3,1fr);gap:4px} .arch .roster{grid-template-columns:1fr;gap:2px 0} .arch .roster dd{margin-bottom:12px;columns:1} .pview{padding:48px 6px 54px} .pview .pp,.pview .pn{top:auto;bottom:10px;transform:none} }
+  @media (max-width:760px){ .arch .srow{grid-template-columns:1fr;padding:14px 0 16px} .arch .pgrid{grid-template-columns:repeat(3,1fr);gap:4px} .arch .pgrid.c4{grid-template-columns:repeat(2,1fr)} .arch .srow .pgrid.tall{grid-template-columns:repeat(4,1fr)} .arch .pwhy{grid-template-columns:1fr;gap:0} .arch .pwhy > div:first-child{display:contents} .arch .pwhy .pgrid{order:1;margin:0 0 14px} .arch .pwhy p:not(.pq){order:2} .arch .roster{grid-template-columns:1fr;gap:2px 0} .arch .roster dd{margin-bottom:12px;columns:1} .pview{padding:48px 6px 54px} .pview .pp,.pview .pn{top:auto;bottom:10px;transform:none} }
   /* 지도 위와 첫 화면에서 결과물로 가는 단추 */
   .plate .pgo{pointer-events:auto;font-size:12px;padding:3px 9px}
   body.overview .plate .pgo{display:none}
@@ -588,7 +594,8 @@
         { place:'이태원 KOHE 앞', foot:'내 기억으로 접착제를 만들어 조각이 머물 틈새를 찾았다.', g:G('KOHE 장소 수리반', '박서영', '1기', '기억이 희미해지면 장소에서 조각이 흘러나온다. 일일 수리반이 되어 그 조각을 다시 붙인다.', '내 기억으로 기억 접착제를 만든다', 'https://guileless-clafoutis-97dd70.netlify.app/') },
         { place:'이태원 마을숲소공원', foot:'해설을 듣고 음악에 맞춰 여섯 구간을 차례로 췄다.', g:G('핑크 비트 댄스', '박지혜', '1기', '해설을 듣고 음악에 맞춰 여섯 구간을 차례로 추는 춤 게임.', '구간마다 1분, 들리는 대로 춘다', GAMES + 'pinkbeat/') } ],
     2:[ { place:'닫히는 이태원 밤거리', foot:'누명을 쓴 채 등 뒤로 밀려오는 봉쇄선을 따돌리며 밤거리를 달렸다.', g:G('이태원 셧다운', '하종성', '2기', '이태원 밤거리를 달리는 러닝 게임. 도시가 닫히기 시작했다. 차선을 바꾸고 뛰고 미끄러지면서 뒤따라오는 봉쇄선보다 빨리 달려야 한다.', '멈추지 않는 무브로 따돌려라', GAMES + 'shutdown/') },
-        { place:'미군기지 옆 비포장길', foot:'파란 쓰레기봉투 색 구름이 되어 야경을 등지고 괴물 사이를 달렸다.', g:G('파란 구름의 오프로드 질주', '신주아', '2기', '파란 쓰레기봉투 색 구름이 오프로드 차를 몰고 비포장도로를 달리는 슈팅 게임. 양옆에서 달려드는 괴물을 물리치며 레벨 8까지 가면 눈밭의 빨간 지붕 집에 닿는다.', '소리치면 슬로우모션', GAMES + 'blue-cloud/', { more:[['시간의 꽃', GAMES + 'petal-wheel/']] }) } ],
+        { place:'미군기지 옆 비포장길', foot:'파란 쓰레기봉투 색 구름이 되어 야경을 등지고 괴물 사이를 달렸다.', g:G('파란 구름의 오프로드 질주', '신주아', '2기', '파란 쓰레기봉투 색 구름이 오프로드 차를 몰고 비포장도로를 달리는 슈팅 게임. 양옆에서 달려드는 괴물을 물리치며 레벨 8까지 가면 눈밭의 빨간 지붕 집에 닿는다.', '소리치면 슬로우모션', GAMES + 'blue-cloud/') },
+        { place:'숲속의 버려진 바퀴', foot:'숲에서 주운 조각을 버려진 바퀴에 꽃잎처럼 붙였다.', g:G('시간의 꽃', '신주아', '2기', '숲의 정령이 되어 이끼 덮인 버려진 바퀴를 꽃으로 채우는 타이밍 게임. 바퀴의 빈 자리가 위쪽 빛줄기에 들어올 때 누르면 숲에서 주운 조각이 붙는다. 시간이 다하면 꽃이 시든다.', '헛클릭하면 시간이 깎인다', GAMES + 'petal-wheel/') } ],
     3:[ { place:'기울어진 산책로', foot:'걸은 길의 오르막과 내리막을 GPS로 읽어 3D 공간으로 옮겼다.', g:G('산책자들 Walkers', '한혜지', '3기', '걷는 길의 경사를 GPS로 읽어 3D 가상 공간을 만드는 모바일 게임.', '', 'https://walkers-app.vercel.app', { more:[['타임캡슐 산책로', 'https://timecapsule-walkway.vercel.app/'], ['산책 공간 생성기', 'https://walkers-zine-3d-update.vercel.app']] }) },
         { place:'색을 줍는 길', foot:'앞선 산책자가 남긴 가장 짙은 색을 지금 걷는 길에서 찾아 이어 붙였다.', g:G('우연의 픽셀 : 산책 직조기', '김산, 한혜지', '3기', '앞선 산책자가 남긴 색을 길에서 찾아 카메라로 채집하고 그 조각을 이어 한 장의 천처럼 짠다.', '가장 짙은 색을 찾아 채집한다', GAMES + 'pixel-weave/') },
         { place:'표지판 뒤의 동네', foot:'놀이터에 ‘강아지들의 아침 산책 정거장’, 낮은 담장에 ‘고양이의 가장 높은 전망대’라는 이름을 붙였다.', g:G('B-SCENE: 동네의 다른 장면', '최예지', '3기', '표지판에 적힌 이름 말고 동네의 다른 장면을 찾는 산책 게임. 강아지, 고양이, 새 같은 시선을 하나 받아 3분 동안 걷는다. 찾은 장면을 찍고 새 이름을 붙이면 카드로 남는다.', '장소의 이름은 잠시 잊는다', BASE + 'bscene.html') } ],
@@ -603,14 +610,24 @@
   const KN = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한', '열두', '열세', '열네', '열다섯', '열여섯', '열일곱', '열여덟', '열아홉', '스무', '스물한'][TOTAL] || String(TOTAL);
   $('#totCnt').textContent = TOTAL; $('#trailH').textContent = `거점 ${TOTAL}곳`;
   // 결과물 창의 줄무늬 칸에 넣는 대표 화면(게임 첫 화면)
-  const THUMBS = { '비탈길의 그림자':'bitalgil', '남산 폐카페 살인사건':'namsan1993', '회나무로 13나길 길제':'gilje', '연탄불':'yeontan', 'KOHE 장소 수리반':'kohe', '핑크 비트 댄스':'pinkbeat', '산책자들 Walkers':'walkers', '우연의 픽셀 : 산책 직조기':'pixelweave', '파프리 콤퓨타세탁소':'laundry', '이태원 맨션':'mansion', '이태원 셧다운':'shutdown', 'B-SCENE: 동네의 다른 장면':'bscene', '폐카페 탈출하기!':'escape', '파란 구름의 오프로드 질주':'bluecloud' };
+  const THUMBS = { '비탈길의 그림자':'bitalgil', '남산 폐카페 살인사건':'namsan1993', '회나무로 13나길 길제':'gilje', '연탄불':'yeontan', 'KOHE 장소 수리반':'kohe', '핑크 비트 댄스':'pinkbeat', '산책자들 Walkers':'walkers', '우연의 픽셀 : 산책 직조기':'pixelweave', '파프리 콤퓨타세탁소':'laundry', '이태원 맨션':'mansion', '이태원 셧다운':'shutdown', 'B-SCENE: 동네의 다른 장면':'bscene', '폐카페 탈출하기!':'escape', '파란 구름의 오프로드 질주':'bluecloud', '시간의 꽃':'petalwheel' };
   // 프로그램 소개 창: 영상, 기획 설명, 회차별 사진. photos는 [파일 이름, 날짜와 기수, 설명] 묶음이고 작은 그림은 photos/t/, 큰 그림은 photos/에 있다
   const PROGRAM = { video:'https://www.youtube-nocookie.com/embed/kHet9Onp2LA', watch:'https://youtu.be/kHet9Onp2LA',
     intro:['수상한 산책클럽은 이태원 골목을 일부러 돌아서 걷는 수업입니다. 지도 앱이 알려 주는 빠른 길 말고, 평소라면 안 들어갔을 골목으로 들어가 봅니다. ‘에움길’은 빙 둘러 가는 길을 뜻하는 우리말입니다.', '수업은 기수마다 5회차로 진행했습니다. 이어폰을 끼고 내레이션을 들으며 동네를 돌아보고, 사물을 다른 형태로 바라보며 사진을 찍었습니다. 안대를 쓰고 앞사람 어깨를 잡고 걷기도 했고, 보드게임 말판에 각자 규칙을 채워 넣기도 했습니다. 그렇게 모은 재료로 참여자들은 인공지능과 함께 저마다의 ‘수상한 산책클럽 게임’을 만들었습니다. 완성한 게임을 들고 다시 골목에 나가면, 익숙한 길이 우리만의 산책길이 됩니다.', '2026년 6월부터 8월까지 청소년 한 기수와 청년 세 기수가 참여했습니다.'],
-    plan:['이 프로그램은 “우리는 정말 자신의 의지로 선택하며 살고 있는 걸까, 아니면 누군가의 설계에 따라 선택당하고 있는 걸까?”라는 질문에서 출발했습니다. 알고리즘이 추천하는 영상과 지도 앱이 제안하는 최단 거리에 익숙한 청소년, 청년과 함께 추천받지 않은 길을 걷고, 그 길에서 각자의 규칙을 만들어 보고자 했습니다.',
-      '수업에 앞서 4월과 5월에는 사전 연구를 진행했습니다. 스튜디오 주변 골목을 답사하고 강사들끼리 모의 수업을 세 차례 해 보면서 프로그램을 다듬었습니다. 1회차에 듣는 ‘사운드 저니’ 내레이션은 같은 경로를 반복해 걸으며 13번째 판까지 고쳐 썼는데, 안내가 촘촘하면 주변을 볼 여유가 없어져서 안내 사이에 아무 말도 나오지 않는 구간을 넣었습니다.',
-      '룹앤테일의 김영주 작가에게 두 차례 자문을 받았습니다. 규칙을 완성해서 주기보다 빈칸을 남겨 참여자가 채우게 하고, 도구를 먼저 익히면 도구가 규칙을 정해 버리니 규칙 만들기를 코딩보다 앞에 두자는 내용을 커리큘럼에 반영했습니다. 지원 당시에는 Downpour와 Twine 같은 노코딩 도구를 쓸 계획이었지만, 같은 이유로 수업에 맞는 웹 도구를 직접 만들어 쓰기로 했습니다. 사운드 저니, 도형 카메라, 캐릭터 메이커 등이 그렇게 만든 도구이고, 게임 제작은 AI 코딩 도구 ‘커서’에 말로 설명하는 방식으로 진행했습니다.',
-      '다섯 번의 수업은 참여자가 안내를 따라 걷는 것으로 시작해서 자신이 만든 게임으로 다른 사람을 안내하는 것으로 끝나도록 구성했습니다. 결과물은 전시장에 모아 전시할 계획이었으나, 그렇게 하면 게임이 만들어진 골목과 떨어지게 되어 그 골목에서 실행해 볼 수 있는 웹 지도로 공개하기로 했습니다.'],
+    why:{ q:'우리는 정말 자신의 의지로 선택하며 살고 있는 걸까, 아니면 누군가의 설계에 따라 선택당하고 있는 걸까?',
+      p:['프로그램을 준비하면서 저희가 스스로에게 던진 질문입니다. 알고리즘이 추천하는 영상을 보고 지도 앱이 제안하는 최단 거리로 다니다 보면 어느 골목으로 들어갈지, 어디서 멈출지를 정할 일이 없어집니다. 지도 앱의 빠른 길이 없애는 것은 거리가 아니라 고르는 순간이라고 생각했습니다.',
+        '이 수업에서는 그 순간을 다시 만들어 보려고 했습니다. 청소년, 청년과 함께 추천받지 않은 길을 걷고, 그 길에서 각자의 규칙을 만들었습니다. 한 참여자는 “목적지 없이 걸어 본 게 정말 오랜만이었다”고 했습니다. 수업이 끝난 뒤에도 한 번쯤 다른 골목으로 들어가 보는 사람이 생기면 좋겠습니다.',
+        '다섯 번의 수업은 참여자가 안내를 따라 걷는 것으로 시작해서 자신이 만든 게임으로 다른 사람을 안내하는 것으로 끝나도록 구성했습니다. 결과물은 전시장에 모아 전시할 계획이었으나, 그렇게 하면 게임이 만들어진 골목과 떨어지게 되어 그 골목에서 실행해 볼 수 있는 웹 지도로 공개하기로 했습니다.'],
+      photos:[['prep_meet', '4월 21일', '첫 회의 날입니다. 스튜디오에서 연구 계획을 짰습니다.'], ['prep_night', '4월 21일', '회의를 마치고 밤에 동네를 걸었습니다.']] },
+    prep:{ lead:'수업 전에 한 달 남짓 연구 기간이 있었습니다. 그동안 한 일을 순서대로 적었습니다.', rows:[
+    { t:'동네 답사', when:'4월', tall:true, d:'작업실 주변을 목적지 없이 걷다가 분위기가 바뀌는 곳마다 멈춰 사진을 찍었고, 그 기록으로 지도를 새로 그렸습니다. 행정 구역이 아니라 분위기가 바뀌는 곳을 기준으로 동네를 나누고 그 사이를 화살표로 이었습니다. 갈 수 없는 곳도 먼저 표시해 두었습니다. 이 지도가 첫 회차 산책 경로가 됐습니다.',
+      photos:[['prep_w1', '4월 28일', '막다른길 표지판입니다.'], ['prep_w2', '4월 28일', '골목 모퉁이의 반사경입니다.'], ['prep_w3', '4월 28일', '담장에 달린 CCTV입니다.'], ['prep_w4', '4월 28일', '주차장 차단기에 붙은 경고문입니다.'], ['prep_w5', '4월 28일', '빨간 문입니다.'], ['prep_w6', '4월 28일', '차 지붕에 올라앉은 고양이입니다.'], ['prep_w7', '4월 28일', '대나무 사이로 난 계단입니다.'], ['prep_w8', '4월 27일', '밤 골목의 계단입니다.']] },
+    { t:'자문', when:'4월, 5월', d:'룹앤테일의 김영주 작가에게 두 차례 자문을 받았습니다. 규칙을 완성해서 주기보다 빈칸을 남겨 참여자가 채우게 하고, 도구를 먼저 익히면 도구가 규칙을 정해 버리니 규칙 만들기를 코딩보다 앞에 두자는 조언이었습니다. 그 뒤로 규칙이든 지시든 다 만들어서 주지 않는 것을 원칙으로 삼았습니다.',
+      photos:[['prep_a1', '4월 24일', '첫 자문 날, 김영주 작가와 이태원을 걸었습니다.'], ['prep_a2', '5월', '두 번째 자문 날에는 1회차 경로를 같이 걸었습니다. 주택가 옥상입니다.'], ['prep_a3', '5월', '옥상에서 내려와 골목으로 들어가는 중입니다.'], ['prep_a4', '5월', '공원 갈림길에서 멈췄습니다.']] },
+    { t:'모의 수업', when:'5월', d:'저희끼리 참여자 역할을 맡아 수업을 세 번 미리 해 봤습니다. 첫 회차에 쓰는 내레이션은 같은 길을 걸으며 열세 번 고쳤습니다. 안내가 촘촘하면 듣느라 주변을 못 본다는 걸 그때 알았고, 아무 말도 나오지 않는 구간을 일부러 넣었습니다.',
+      photos:[['prep_m1', '5월 11일', '경로를 걸으면서 거점마다 안내할 내용을 정했습니다. 스튜디오 앞 화단입니다.'], ['prep_m2', '5월 11일', '같은 날 저녁, 1회차에 오를 옥상입니다.'], ['prep_m3', '시나리오', '1회차 사운드 저니 시나리오의 한 대목입니다. 안내 사이에 정적을 넣었습니다.'], ['prep_m4', '5월', '1회차 경로의 골목입니다.']] },
+    { t:'도구 만들기', when:'5월', d:'지원할 때는 Downpour와 Twine 같은 노코딩 도구를 쓸 계획이었습니다. 그런데 도구가 표현을 정해 버리는 문제가 있어서 수업에 맞는 웹 도구를 직접 만들었습니다. 여러 사람이 같은 내레이션을 동시에 들으며 걷는 사운드 저니, 화면 일부를 도형으로 가리는 도형 카메라 같은 것들입니다. 게임은 AI 코딩 도구 ‘커서’에 말로 설명해서 만들었습니다.',
+      photos:[['prep_t1', '앱 화면', '수상한 산책클럽 앱의 첫 화면입니다.'], ['prep_t2', '앱 화면', '도형 카메라 시작 화면입니다.'], ['prep_t3', '앱 화면', '캐릭터 메이커입니다. 게임에 나올 주인공을 그립니다.'], ['prep_t4', '앱 화면', '산책 기록입니다. 걸은 길이 지도에 그려집니다.']] } ] },
     order:'6월에 시작한 1기와 2기는 소리, 이야기, 이미지, 움직임, 게임 순서로 매주 한 가지씩 진행했습니다. 7월에 시작한 3기와 4기는 소리산책과 이미지산책을 먼저 하고 남은 세 번을 게임 제작에 썼으며, 같은 장소를 고른 사람끼리 팀을 이뤄 만들기도 했습니다.',
     note:'게임은 마지막 회차에 각자 고른 장소에서 발표했습니다. 혼자 만든 사람도 있고, 같은 장소를 고른 사람끼리 팀으로 만든 경우도 있습니다. 마지막 회차에 나오지 못한 산책자는 게임 없이 이름만 적었습니다.',
     makers:'파프리 스튜디오는 이머시브 미디어를 중점으로 작업하는 다원예술 창작 단체입니다. 사람들이 한자리에 섞여 직접 움직이고 선택하게 되는 공연과 전시를 만듭니다. 〈수상한 산책클럽〉은 퍼포먼스 작업을 주로 하는 이우경 작가, 영상매체를 다뤄 온 백서윤(림윤) 작가와 함께 기획하고 운영했습니다.',
@@ -1180,13 +1197,17 @@
       <p>혼자 만든 게임도 있고 두세 명이 팀으로 만든 게임도 있어서 참여 인원보다 편수가 적습니다. 마지막 회차에 나오지 못한 참여자는 게임이 없습니다. 참여자 이름은 <button class="lnk" data-tab="prog" style="font:inherit;color:var(--pb);background:none;border:0;border-bottom:1px solid var(--pb);padding:0;cursor:pointer">프로그램 소개</button>에 모두 적었습니다.</p>
       ${ORDER.map(c => { const ts = made.filter(t => t.cohort === c); return ts.length ? `<h3>${COHORTS[c].name} <small>${esc(COHORTS[c].who)} | ${esc(COHORTS[c].when)}</small></h3><div class="wgrid">${ts.map(workCard).join('')}</div>` : ''; }).join('')}
       <h3>이끔이가 만든 게임</h3>${links(INSTR)}<h3>수업에서 쓴 도구</h3>${links(TOOLS)}</div>`;
-    else { PV.length = 0; const vid = PROGRAM.video, last = PROGRAM.sessions.length - 1, ses = PROGRAM.sessions.map((q, i) => `<div class="srow${i === last ? ' last' : ''}"><div><h4>${esc(q.t)}<i>${esc(q.when)}</i></h4><p>${esc(q.d)}</p></div><div class="pgrid">${q.photos.map(([f, tag, cap]) => `<button data-pv="${PV.push([f, tag, cap, q.t]) - 1}" aria-label="${esc(q.t)} ${esc(tag)} 사진 크게 보기"><img src="photos/t/${f}.jpg" alt="${esc(cap)}" loading="lazy" width="480" height="360"><span>${esc(tag)}</span></button>`).join('')}</div></div>`).join('');
+    else { PV.length = 0; const vid = PROGRAM.video,
+        pg = (list, t, cls) => `<div class="pgrid${cls ? ' ' + cls : ''}">${list.map(([f, tag, cap]) => `<button data-pv="${PV.push([f, tag, cap, t]) - 1}" aria-label="${esc(t)} ${esc(tag)} 사진 크게 보기"><img src="photos/t/${f}.jpg" alt="${esc(cap)}" loading="lazy" width="480" height="${/tall/.test(cls) ? 640 : 360}"><span>${esc(tag)}</span></button>`).join('')}</div>`,
+        rows = L => L.map((q, i) => `<div class="srow${i === L.length - 1 ? ' last' : ''}"><div><h4>${esc(q.t)}<i>${esc(q.when)}</i></h4><p>${esc(q.d)}</p></div>${pg(q.photos, q.t, (q.tall ? 'tall' : '') + (q.photos.length === 4 ? ' c4' : ''))}</div>`).join(''),
+        why = `<div class="pwhy"><div><p class="pq">“${esc(PROGRAM.why.q)}”</p>${PROGRAM.why.p.map(x => `<p>${esc(x)}</p>`).join('')}</div>${pg(PROGRAM.why.photos, '기획', 'tall')}</div>`, prep = rows(PROGRAM.prep.rows), ses = rows(PROGRAM.sessions);   // 사진 크게 보기는 화면에 놓인 순서대로 넘어간다
       const roster = ORDER.map(c => { const ts = TOWERS.filter(t => t.cohort === c && t.game.url); return `<dt>${COHORTS[c].name}<small>${esc(COHORTS[c].who)}<br>${esc(COHORTS[c].when)}</small></dt><dd>${ts.map(t => `<span>${esc(t.game.author)} 〈${esc(t.game.title)}〉${(t.game.more || []).map(([n]) => `, 〈${esc(n)}〉`).join('')}${/,/.test(t.game.author) ? ' <i>팀</i>' : ''}</span>`).join('')}${(REST[c] || []).length ? `<span>${REST[c].map(esc).join(', ')}</span>` : ''}</dd>`; }).join('');
       $('#archBody').innerHTML = `<div class="awrap"><span class="lab o">2026 서울문화예술교육지원사업</span><h2>수상한 산책클럽: <span style="white-space:nowrap">에-움-길 우회로 404</span></h2>
       ${PROGRAM.intro.map(x => `<p>${esc(x)}</p>`).join('')}
-      <div class="ajump">${[['plan', '기획'], ['ses', '회차별 사진'], ['who', '산책자들'], ['lead', '산책 이끔이']].map(([k, n]) => `<button data-jump="sec-${k}">${n}</button>`).join('')}</div>
+      <div class="ajump">${[['plan', '기획'], ['prep', '준비 과정'], ['ses', '회차별 사진'], ['who', '산책자들'], ['lead', '산책 이끔이']].map(([k, n]) => `<button data-jump="sec-${k}">${n}</button>`).join('')}</div>
       ${vid ? `<div class="pvid">${/youtu/.test(vid) ? `<iframe src="${esc(vid)}" title="수상한 산책클럽 기록 영상" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>` : `<video src="${esc(vid)}" controls playsinline preload="metadata"></video>`}</div><p class="vcap">수업을 마친 산책자들의 이야기입니다. ${PROGRAM.watch ? `<a class="lnk" href="${PROGRAM.watch}" target="_blank" rel="noopener">유튜브에서 보기 ↗</a>` : ''}</p>` : ''}
-      <h3 id="sec-plan">기획</h3>${PROGRAM.plan.map(x => `<p>${esc(x)}</p>`).join('')}
+      <h3 id="sec-plan">기획</h3>${why}
+      <h3 id="sec-prep">준비 과정 <small>2026년 4월~5월 | 사진을 누르면 크게 볼 수 있습니다</small></h3><p>${esc(PROGRAM.prep.lead)}</p>${prep}
       <h3 id="sec-ses">다섯 가지 산책 <small>사진을 누르면 크게 볼 수 있습니다</small></h3><p>${esc(PROGRAM.order)}</p>${ses}
       <h3 id="sec-who">산책자들</h3><p>${esc(PROGRAM.note)}</p><dl class="roster">${roster}</dl>
       <h3 id="sec-lead">산책 이끔이</h3><p>${esc(PROGRAM.makers)}</p><dl class="kv">${LEADS.map(([n, r]) => `<dt>${esc(n)}</dt><dd>${esc(r)}</dd>`).join('')}</dl>
