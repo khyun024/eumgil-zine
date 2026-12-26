@@ -644,6 +644,17 @@
       photos:[['gam_laptop', '7/19 3기', '노트북을 펴고 한 쪽짜리 게임을 만들었습니다.'], ['gam_roof', '7/19 4기', '4기는 해 질 무렵 옥상에 올라갔습니다.'], ['gam_note', '7/4 1기', '게임에 쓰는 쪽지를 나눠 가졌습니다.'], ['gam_stairs', '7/4 1기', '김나영이 고른 계단을 다 같이 올랐습니다.'], ['game2', '7/4 1기', '만든 사람 설명을 듣고 그 자리에서 해 봤습니다.'], ['guide2', '7/4 1기', '만든 사람이 자기 게임을 켰습니다.'], ['final1', '7/4 2기', '청소년 기수도 마지막 날 다 같이 게임을 켰습니다.'], ['gam_weave', '8/2 3기', '〈우연의 픽셀 : 산책 직조기〉 첫 화면입니다.'], ['gam_walkers', '8/2 3기', '한혜지의 〈산책자들 Walkers〉를 각자 휴대폰에 켰습니다.'], ['gam_bscene', '8/2 3기', '최예지의 〈B-SCENE〉입니다.'], ['gam_night', '8/2 4기', '밤 골목에서 서로의 게임을 해 봤습니다.'], ['gam_view', '8/2 4기', '서로의 게임을 하면서 옥상까지 갔습니다.']] } ] };
   // 게임 없이 이름만 적는 산책자(마지막 회차에 나오지 못한 사람). 청소년 기수는 이미 공개한 이름만 쓴다
   const REST = { 1:['손대한'], 2:['외 1명'], 3:['김선민', '채은'], 4:[] };
+  // 글 고치기: 같은 폴더의 text.txt에 적힌 항목만 덮어쓴다. 파일이 없거나 항목 이름이 틀리면 여기 적힌 글을 그대로 쓴다
+  const TEXTS = () => { const m = new Map(), flat = v => v.replace(/\s*\n\s*/g, ' ').trim(),
+      paras = (o, k) => ({ get:() => o[k].join('\n\n'), set:v => { o[k] = v.split(/\n\s*\n/).map(flat).filter(Boolean); } }), line = (o, k) => ({ get:() => o[k] || '', set:v => { o[k] = flat(v); } });
+    m.set('소개', paras(PROGRAM, 'intro')); m.set('기획 질문', line(PROGRAM.why, 'q')); m.set('기획 글', paras(PROGRAM.why, 'p')); m.set('준비 과정 머리글', line(PROGRAM.prep, 'lead'));
+    PROGRAM.prep.rows.forEach(r => m.set('준비: ' + r.t, line(r, 'd'))); m.set('회차 순서', line(PROGRAM, 'order')); PROGRAM.sessions.forEach(r => m.set('회차: ' + r.t, line(r, 'd')));
+    m.set('산책자들', line(PROGRAM, 'note')); m.set('산책 이끔이', line(PROGRAM, 'makers'));
+    TOWERS.forEach(t => { if (t.game && t.game.url) { m.set('게임: ' + t.game.title, line(t.game, 'desc')); m.set('규칙: ' + t.game.title, line(t.game, 'rule')); } }); return m; };
+  fetch('text.txt', { cache:'no-store' }).then(r => r.ok ? r.text() : '').catch(() => '').then(txt => { const m = TEXTS(), a = (txt || '').replace(/^\uFEFF/, '').replace(/\r/g, '').split(/^\[([^\]\n]+)\][ \t]*$/m);
+    for (let i = 1; i < a.length; i += 2) { const k = a[i].trim(), v = (a[i + 1] || '').split('\n').filter(l => !/^#/.test(l)).join('\n').trim(); if (m.has(k) && v) m.get(k).set(v); }
+    if (/[?&]textdump/.test(location.search)) { const pre = document.createElement('pre'); pre.id = 'textdump'; pre.style.cssText = 'white-space:pre-wrap;padding:20px;font:14px/1.7 sans-serif'; pre.textContent = [...m].map(([k, o]) => `[${k}]\n${o.get()}\n`).join('\n'); document.body.innerHTML = ''; document.body.appendChild(pre); document.body.style.overflow = 'auto'; return; }
+    if (txt && archOpen()) renderArch(); });
   const LEADS = [['이광현', '기획 총괄, 주강사, AI 코딩과 웹 도구'], ['이우경', '주강사, 게임 규칙 강의, 이미지 포착 게임 진행'], ['백서윤', '주강사, 도시게임과 장소특정형 게임 강의']];
   // 거점 위치: 집을 중심으로 빙글빙글 돌아 나가는 소용돌이 위에 놓는다
   const SX = 1.7, TH0 = 0.9, TURNS = 2.25, R0 = 215, R1 = 715;
