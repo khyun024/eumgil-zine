@@ -385,6 +385,54 @@
   .ses p{margin:5px 0 0;font-size:12.5px;line-height:1.55}
   .ses .ph{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px}
   .ses .ph img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border:1px solid var(--pb)}
+  /* ── 결과물 모아 보기: 지도와 따로 여는 한 장 ───────── */
+  .arch{position:fixed;inset:0;z-index:35;display:flex;flex-direction:column;background:var(--paper);background-image:radial-gradient(rgba(64,89,196,.16) 1px,transparent 1.2px);background-size:22px 22px;font-family:var(--f-sans);color:var(--ink)}
+  .arch[hidden]{display:none}
+  .abar{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;padding:10px 18px;background:var(--sheet);border-bottom:2px solid var(--pb)}
+  .abar .at{margin-right:auto;line-height:1.15}
+  .abar .at b{display:block;font-size:16px;font-weight:700}.abar .at em{display:block;font-style:normal;font-size:10.5px;color:var(--pb);letter-spacing:.02em}
+  .atabs{display:flex}
+  .atabs button{appearance:none;-webkit-appearance:none;font:inherit;font-size:13px;font-weight:600;line-height:1.3;padding:6px 14px;border:2px solid var(--pb);border-radius:0;background:var(--sheet);color:var(--pb);cursor:pointer}
+  .atabs button + button{border-left:0}
+  .atabs button.on{background:var(--pb);color:var(--sheet)}
+  .abar .lnk.play{font-size:13px;padding:6px 12px}
+  .abody{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:26px 18px 70px}
+  .awrap{max-width:1080px;margin:0 auto}
+  .awrap h2{font-size:clamp(22px,3.4vw,30px);font-weight:800;line-height:1.25;margin:8px 0 8px}
+  .awrap h3{display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap;font-size:16px;font-weight:700;margin:34px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--pb)}
+  .awrap h3 small{font-size:12px;font-weight:500;color:var(--pb)}
+  .awrap > p{font-size:14px;line-height:1.7;max-width:760px;margin:0 0 10px}
+  .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:16px}
+  .wcard{display:flex;flex-direction:column;border:2px solid var(--pb);background:var(--sheet);box-shadow:4px 4px 0 rgba(64,89,196,.22)}
+  .wcard .th{aspect-ratio:4/3;background:#111 center/cover no-repeat;border-bottom:2px solid var(--pb);cursor:pointer}
+  .wcard .th.none{background:repeating-linear-gradient(90deg,transparent 0 5px,rgba(78,156,72,.28) 5px 7px)}
+  .wcard .th:focus-visible{outline:3px solid var(--pr);outline-offset:-3px}
+  .wcard .tx{display:flex;flex-direction:column;gap:4px;flex:1;padding:11px 13px 13px}
+  .wcard .pl{font-size:11px;color:var(--pb)}
+  .wcard .ti{font-size:16.5px;font-weight:700;line-height:1.3}
+  .wcard .by{font-size:13px;font-weight:600;margin-bottom:3px}
+  .wcard p{margin:0;font-size:12.5px;line-height:1.6}
+  .wcard .q{font-family:var(--f-hand);font-size:19px;line-height:1.2;color:var(--pb);margin-top:3px}
+  .wcard .act{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;margin-top:auto;padding-top:10px}
+  .wcard .act .lnk.play{padding:4px 11px;font-size:13px}
+  .wcard .act a.lnk,.alist a.lnk,.vcap a.lnk{color:var(--pb);border-bottom:1px solid var(--pb)}
+  .alist{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px}
+  .arch .pvid{max-width:860px;margin:14px 0 6px;box-shadow:4px 4px 0 rgba(64,89,196,.22)}
+  .awrap > p.vcap{font-size:12.5px;color:var(--ink-2)}
+  .arch .ses{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start}
+  .arch .ses > div{background:var(--sheet);padding:12px 14px 14px}
+  .arch .ses b{font-size:16px}.arch .ses b i{font-size:12px}
+  .arch .ses p{font-size:13px;line-height:1.65}
+  .arch .kv{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;font-size:13.5px;margin:0;max-width:760px}
+  .arch .kv dt{font-weight:700}.arch .kv dd{margin:0;color:var(--ink-2)}
+  .awrap > p.acred{margin-top:40px;padding-top:12px;border-top:1px dashed var(--pb);font-size:12px;line-height:1.7;color:var(--ink-2);max-width:none}
+  /* 지도 위와 첫 화면에서 결과물로 가는 단추 */
+  .plate .pgo{pointer-events:auto;font-size:12px;padding:3px 9px}
+  body.overview .plate .pgo{display:none}
+  .cgo{position:absolute;right:16px;bottom:16px;z-index:4;appearance:none;-webkit-appearance:none;font-family:var(--f-sans);font-size:13px;font-weight:600;line-height:1.3;color:#4059C4;background:#F7F6F2;padding:6px 12px;border:2px solid #4059C4;border-radius:0;box-shadow:4px 4px 0 rgba(21,21,21,.25);cursor:pointer}
+  .cgo:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 rgba(21,21,21,.3)}
+  @media (max-width:760px){ .abar{padding:8px 10px} .abar .at b{font-size:14px} .atabs button{padding:5px 10px;font-size:12.5px} .abar .lnk.play{font-size:12.5px;padding:5px 9px} .abody{padding:18px 10px 60px} .wgrid{grid-template-columns:1fr 1fr;gap:10px} .wcard .tx{padding:9px 10px 11px} .wcard .ti{font-size:14.5px} .wcard p{font-size:12px} .wcard .q{font-size:17px} .arch .ses{grid-template-columns:1fr} .cgo{right:10px;bottom:10px} }
+  @media (max-width:420px){ .wgrid{grid-template-columns:1fr} }
 </style>
 
 <svg id="map" aria-label="수상한 산책클럽: 에-움-길 우회로 404 지도"></svg>
@@ -398,6 +446,7 @@
     <li title="조우"><i class="pi" data-i="cat"></i><span><span id="metCnt">0</span>/<span id="metTot">0</span></span></li>
     <li title="에움: 지름길보다 몇 배 돌았나"><i class="pi" data-i="loop"></i><span>×<span id="ratio">1.0</span></span></li>
   </ul>
+  <button class="lnk play pgo" data-arch="works">결과물 보기</button>
 </header>
 <nav class="dock" aria-label="도구">
   <button class="ib" id="mapBtn" data-tip="내 지도 보기 (M)" aria-label="내 지도 보기"></button>
@@ -433,11 +482,11 @@
     <button class="lnk on" id="moreBtn">프로그램 소개 ▾</button>
     <div class="more">
       <h3>프로그램 소개</h3>
-      <p><b>기획 개요.</b> 이태원과 용산 골목을 소리와 이미지, 움직임으로 다시 걸었습니다. 그 길에서 찾은 규칙으로 보드게임을 만들고 AI 바이브코딩으로 장소특정형 웹 게임에 옮긴 다음, 서로의 게임을 따라 동네를 걸었습니다. 기수마다 다섯 번 만났습니다.</p>
-      <p><b>세부 교육 프로그램.</b> 1 소리산책 → 2 이미지산책 → 3 움직임산책 → 4 게임산책 → 5 에움길 안내서.</p>
-      <p><button class="lnk play" id="progBtn">회차별 내용 보기</button></p>
+      <p><b>기획 개요.</b> 이태원과 용산 골목을 소리와 이야기, 이미지, 움직임으로 다시 걸었습니다. 그 길에서 찾은 규칙으로 보드게임을 만들고 AI 바이브코딩으로 장소특정형 웹 게임에 옮긴 다음, 서로의 게임을 따라 동네를 걸었습니다. 기수마다 다섯 번 만났습니다.</p>
+      <p><b>세부 교육 프로그램.</b> 소리산책, 이야기산책, 이미지산책, 움직임산책, 게임산책.</p>
+      <p><button class="lnk play" data-arch="prog">회차별 내용과 기록 영상 보기</button></p>
       <h3>산책 이끔이들</h3>
-      <ul><li><span>이광현</span><span style="color:var(--ink-2)">기획 총괄, 주강사, 웹 도구</span></li><li><span>이우경</span><span style="color:var(--ink-2)">소리산책, 움직임산책</span></li><li><span>백서윤</span><span style="color:var(--ink-2)">이미지산책, 보드게임, 홍보</span></li></ul>
+      <ul><li><span>이광현</span><span style="color:var(--ink-2)">기획 총괄, 주강사, AI 코딩과 웹 도구</span></li><li><span>이우경</span><span style="color:var(--ink-2)">주강사, 게임 규칙 강의</span></li><li><span>백서윤</span><span style="color:var(--ink-2)">주강사, 도시게임 강의</span></li></ul>
     </div>
     <h3>산책자들</h3>
     <div class="cohort"><div><b>1기</b>청년 7명</div><div><b>2기</b>청소년 3명</div><div><b>3기</b>청년 5명</div><div><b>4기</b>청년 7명</div></div>
@@ -446,7 +495,7 @@
     <h3 id="trailH">거점 15곳</h3>
     <p style="color:var(--ink-2);font-size:11.5px;margin:0 0 4px">이름을 누르면 나침반이 그곳을 가리킵니다.</p>
     <ul id="trail"></ul>
-    <p style="margin-top:14px"><a class="lnk play" href="https://khyun024.github.io/suspicious-walk-club/" target="_blank" rel="noopener">모든 게임 플레이하기 ↗</a></p>
+    <p style="margin-top:14px"><button class="lnk play" data-arch="works">결과물 한눈에 보기</button></p>
   </div>
 </aside>
 
@@ -457,7 +506,7 @@
   <div class="memo-foot" id="memoFoot"></div>
 </section>
 
-<div class="donebar card" id="done"><b id="doneTitle" role="heading" aria-level="2"></b><span id="doneStat"></span><span class="ovhint">좌우로 밀면 지도가 넘어간다</span><button class="lnk on" id="saveBtn"><i class="pi" data-i="save" data-u="2"></i>지도 저장</button><button class="lnk" id="replayBtn" title="R"><i class="pi" data-i="play" data-u="2"></i><span>처음부터 다시 보기</span></button><button class="lnk" id="backBtn"><i class="pi" data-i="foot" data-u="2"></i>계속 걷기</button><button class="lnk play" id="infoBtn"><i class="pi" data-i="book" data-u="2"></i>프로그램 소개</button></div>
+<div class="donebar card" id="done"><b id="doneTitle" role="heading" aria-level="2"></b><span id="doneStat"></span><span class="ovhint">좌우로 밀면 지도가 넘어간다</span><button class="lnk on" id="saveBtn"><i class="pi" data-i="save" data-u="2"></i>지도 저장</button><button class="lnk" id="replayBtn" title="R"><i class="pi" data-i="play" data-u="2"></i><span>처음부터 다시 보기</span></button><button class="lnk" id="backBtn"><i class="pi" data-i="foot" data-u="2"></i>계속 걷기</button><button class="lnk play" data-arch="works"><i class="pi" data-i="book" data-u="2"></i>결과물 보기</button></div>
 <div class="toast" id="toast"></div>
 <div class="finale" id="finale" aria-live="polite"><div class="fconf" id="fconf"></div><div class="fcard"><span class="fk">수상한 산책클럽: 에-움-길 우회로 404</span><div class="fmini" id="fmini"></div><div class="fttl" id="fttl" role="heading" aria-level="2" aria-label="나만의 에움길 완성"></div><ul class="fst" id="fst"></ul><p id="finSub"></p><span class="fgo">아무 곳이나 누르면 내 지도로</span></div></div>
 <div class="flash" id="flash"></div>
@@ -469,9 +518,15 @@
 
 <div class="gplay" id="gplay" hidden><div class="gbar"><span class="gt"><b id="gTitle"></b><em id="gBy"></em></span><a class="lnk" id="gNew" target="_blank" rel="noopener">새 창</a><button class="lnk" id="gClose">지도로 돌아가기 ✕</button></div><iframe id="gFrame" title="참여자 게임" allow="camera; microphone; accelerometer; gyroscope; magnetometer; geolocation; autoplay; fullscreen; clipboard-write" allowfullscreen></iframe></div>
 
+<section class="arch" id="arch" hidden aria-label="결과물과 프로그램 소개">
+  <header class="abar"><span class="at"><b>수상한 산책클럽</b><em>에-움-길 우회로 404</em></span><div class="atabs" role="tablist"><button data-tab="works" role="tab" class="on">결과물</button><button data-tab="prog" role="tab">프로그램 소개</button></div><button class="lnk play" id="archMap">지도 걷기</button></header>
+  <div class="abody" id="archBody"></div>
+</section>
+
 <div class="cover intro" id="cover">
   <div class="fmap" id="fmap"><div class="fsheet" id="fsheet"></div></div>
   <span class="ihint">접힌 지도를 눌러 펼치기</span>
+  <button class="cgo" data-arch="works">결과물 바로 보기</button>
 </div>
 
 <script>
@@ -498,7 +553,8 @@
         { place:'이태원 골목 안 연탄불', foot:'소음이 커질수록 불씨가 약해졌다. 조용한 곳을 찾아 골목 안으로 들어갔다.', g:G('연탄불', '박은서', '1기', '주변 소리 크기를 쓰는 마이크 게임. 겨울밤 윗집 할머니의 방이 식지 않게 연탄불을 새벽까지 지킨다.', '조용할수록 불씨가 살고 시끄러우면 약해진다', GAMES + 'yeontan/') },
         { place:'이태원 KOHE 앞', foot:'내 기억으로 접착제를 만들어 조각이 머물 틈새를 찾았다.', g:G('KOHE 장소 수리반', '박서영', '1기', '기억이 희미해지면 장소에서 조각이 흘러나온다. 일일 수리반이 되어 그 조각을 다시 붙인다.', '내 기억으로 기억 접착제를 만든다', 'https://guileless-clafoutis-97dd70.netlify.app/') },
         { place:'이태원 마을숲소공원', foot:'해설을 듣고 음악에 맞춰 여섯 구간을 차례로 췄다.', g:G('핑크 비트 댄스', '박지혜', '1기', '해설을 듣고 음악에 맞춰 여섯 구간을 차례로 추는 춤 게임.', '구간마다 1분, 들리는 대로 춘다', GAMES + 'pinkbeat/') } ],
-    2:[ { place:'닫히는 이태원 밤거리', foot:'누명을 쓴 채 등 뒤로 밀려오는 봉쇄선을 따돌리며 밤거리를 달렸다.', g:G('이태원 셧다운', '하종성', '2기', '이태원의 밤을 달리는 러닝 게임. 닫히기 시작한 도시에서 차선을 바꾸고 뛰고 미끄러지며 봉쇄선보다 빨리 달린다.', '멈추지 않는 무브로 따돌려라', GAMES + 'shutdown/') } ],
+    2:[ { place:'닫히는 이태원 밤거리', foot:'누명을 쓴 채 등 뒤로 밀려오는 봉쇄선을 따돌리며 밤거리를 달렸다.', g:G('이태원 셧다운', '하종성', '2기', '이태원의 밤을 달리는 러닝 게임. 닫히기 시작한 도시에서 차선을 바꾸고 뛰고 미끄러지며 봉쇄선보다 빨리 달린다.', '멈추지 않는 무브로 따돌려라', GAMES + 'shutdown/') },
+        { place:'미군기지 옆 비포장길', foot:'파란 쓰레기봉투 색 구름이 되어 야경을 등지고 괴물 사이를 달렸다.', g:G('파란 구름의 오프로드 질주', '신주아', '2기', '파란 쓰레기봉투 색 구름이 오프로드 차를 몰고 비포장도로를 달리는 슈팅 게임. 양옆에서 달려드는 괴물을 물리치며 레벨 8까지 가면 눈밭의 빨간 지붕 집에 닿는다.', '소리치면 슬로우모션', GAMES + 'blue-cloud/', { more:[['시간의 꽃', GAMES + 'petal-wheel/']] }) } ],
     3:[ { place:'기울어진 산책로', foot:'걷는 길의 경사가 그대로 가상 공간의 모양이 됐다.', g:G('산책자들 Walkers', '한혜지', '3기', '걷는 길의 경사를 GPS로 읽어 3D 가상 공간을 만드는 모바일 게임.', '', 'https://walkers-app.vercel.app', { more:[['타임캡슐 산책로', 'https://timecapsule-walkway.vercel.app/'], ['산책 공간 생성기', 'https://walkers-zine-3d-update.vercel.app']] }) },
         { place:'색을 줍는 길', foot:'앞선 산책자가 남긴 가장 짙은 색을 지금 걷는 길에서 찾아 이어 붙였다.', g:G('우연의 픽셀 : 산책 직조기', '김산, 한혜지', '3기', '앞선 산책자가 남긴 색을 길에서 찾아 카메라로 채집하고 그 조각을 이어 한 장의 천처럼 짠다.', '가장 짙은 색을 찾아 채집한다', GAMES + 'pixel-weave/') },
         { place:'표지판 뒤의 동네', foot:'놀이터는 강아지의 정거장이, 낮은 담장은 고양이의 전망대가 됐다.', g:G('B-SCENE: 동네의 다른 장면', '최예지', '3기', '표지판에 적힌 이름 뒤에 숨은 동네의 두 번째 장면을 찾는 산책 게임. 다른 존재의 시선을 하나 받아 3분 동안 걷고 발견한 장면을 찍어 새 이름을 붙인다.', '장소의 이름은 잠시 잊는다', BASE + 'bscene.html') } ],
@@ -513,14 +569,18 @@
   const KN = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한', '열두', '열세', '열네', '열다섯', '열여섯', '열일곱', '열여덟', '열아홉', '스무', '스물한'][TOTAL] || String(TOTAL);
   $('#totCnt').textContent = TOTAL; $('#trailH').textContent = `거점 ${TOTAL}곳`;
   // 결과물 창의 줄무늬 칸에 넣는 대표 화면(게임 첫 화면)
-  const THUMBS = { '비탈길의 그림자':'bitalgil', '남산 폐카페 살인사건':'namsan1993', '회나무로 13나길 길제':'gilje', '연탄불':'yeontan', 'KOHE 장소 수리반':'kohe', '핑크 비트 댄스':'pinkbeat', '산책자들 Walkers':'walkers', '우연의 픽셀 : 산책 직조기':'pixelweave', '파프리 콤퓨타세탁소':'laundry', '이태원 맨션':'mansion', '이태원 셧다운':'shutdown', 'B-SCENE: 동네의 다른 장면':'bscene', '폐카페 탈출하기!':'escape' };
+  const THUMBS = { '비탈길의 그림자':'bitalgil', '남산 폐카페 살인사건':'namsan1993', '회나무로 13나길 길제':'gilje', '연탄불':'yeontan', 'KOHE 장소 수리반':'kohe', '핑크 비트 댄스':'pinkbeat', '산책자들 Walkers':'walkers', '우연의 픽셀 : 산책 직조기':'pixelweave', '파프리 콤퓨타세탁소':'laundry', '이태원 맨션':'mansion', '이태원 셧다운':'shutdown', 'B-SCENE: 동네의 다른 장면':'bscene', '폐카페 탈출하기!':'escape', '파란 구름의 오프로드 질주':'bluecloud' };
   // 프로그램 소개 창: 영상 주소와 회차별 사진 파일을 받으면 여기에 넣는다(video는 유튜브 주소나 mp4, photos는 파일 경로 배열)
-  const PROGRAM = { video:'', sessions:[
-    { t:'소리산책', when:'6/6, 7/5', d:'수업 장소까지 걸어온 길을 이야기하고 내레이션이 흐르는 사운드 저니 앱을 들으며 동네를 걸었다. 걷다가 목격한 사물을 나누고 별명과 명찰을 만들었다.', photos:['photos/sound1.jpg', 'photos/sound2.jpg'] },
-    { t:'이미지산책', when:'6/13, 7/12', d:'각자 찍어 온 동네 사진을 나누고 도형 카메라로 골목의 수상한 장면을 찍었다. 사진 속 누군가의 하루를 상상해 보았다.', photos:[] },
-    { t:'움직임산책', when:'6/20, 7/19', d:'도시를 산책하는 다른 존재를 상상하고 눈을 가린 채 걸었다. 보드게임 말판을 채우며 ‘도시에서 ○○하기’ 게임을 만들었다.', photos:['photos/move1.jpg', 'photos/move2.jpg'] },
-    { t:'게임산책', when:'6/27, 7/26', d:'거점을 다시 돌아보고 AI 바이브코딩으로 웹 게임을 만들었다. 만든 게임은 골목에 나가 직접 해 봤다.', photos:['photos/game1.jpg', 'photos/game2.jpg'] },
-    { t:'에움길 안내서', when:'7/4, 8/2', d:'사운드 저니를 직접 만들어 보고 게임을 완성했다. 마지막 날에는 강사와 참여자가 함께 완성된 에움길을 걸었다.', photos:['photos/guide1.jpg', 'photos/guide2.jpg'] } ] };
+  const PROGRAM = { video:'https://www.youtube-nocookie.com/embed/kHet9Onp2LA', watch:'https://youtu.be/kHet9Onp2LA',
+    intro:'이태원과 용산 골목을 소리와 이야기, 이미지, 움직임으로 다시 걸었습니다. 그 길에서 찾은 규칙으로 보드게임을 만들고 AI 바이브코딩으로 장소특정형 웹 게임에 옮긴 다음, 서로의 게임을 따라 동네를 걸었습니다. 기수마다 다섯 번 만났습니다.',
+    order:'6월 기수(1기, 2기)는 소리, 이야기, 이미지, 움직임, 게임 순서로 다섯 번 걸었습니다. 7월 기수(3기, 4기)는 소리산책과 이미지산책 뒤에 세 번을 게임 만들기에 썼고, 같은 거점을 고른 사람끼리 팀을 이루기도 했습니다.',
+    sessions:[
+    { t:'소리산책', when:'6/6, 7/5', d:'이어폰으로 사운드 저니를 들으며 스튜디오 앞 전봇대에서 주택가 옥상, 공원 갈림길, 편의점 반사경까지 네 거점을 걸었다. 돌아와서는 걸으며 느낀 것을 그림과 글로 남기고 별명 명찰을 만들었다.', photos:['photos/sound1.jpg', 'photos/sound2.jpg'] },
+    { t:'이야기산책', when:'6/13, 7/12', d:'보드게임 ‘레드룸’을 같이 하며 규칙이 어떻게 짜여 있는지 뜯어봤다. 6월 기수는 눈에 보이지 않을 만큼 작은 관찰자가 되어 동네를 걷고, 그 발자취로 ‘수상한 산책자’ 보드게임을 만들어 여정일지를 썼다.', photos:['photos/story1.jpg', 'photos/story2.jpg'] },
+    { t:'이미지산책', when:'6/20, 7/12', d:'도형 카메라로 골목에서 수상해 보이는 것을 찍었다. 7월 기수는 세 팀으로 나뉘어, 3분마다 단체방에 올라오는 묘사에 맞는 장면을 먼저 찾아 찍는 게임으로 했다.', photos:['photos/image1.jpg', 'photos/image2.jpg'] },
+    { t:'움직임산책', when:'6/27', d:'안대를 쓰고 기차처럼 줄지어 걸었다. 거점에 멈추면 이끄는 사람이 쪽지 두 장을 뽑아 즉석에서 도시 이야기를 들려줬다. ‘A에 대하여’ 놀이에서는 골목의 사물을 만져 보며 저마다의 A를 떠올렸다.', photos:['photos/move1.jpg', 'photos/move3.jpg'] },
+    { t:'게임산책', when:'7/4, 7/19 ~ 8/2', d:'직접 찍은 사진에 ‘도시에서 ○○하기’ 한 줄을 붙여 AI 코딩 도구로 한 쪽짜리 웹 게임을 만들었다. 마지막 날에는 각자 고른 거점까지 다 같이 걸어가 만든 사람의 설명을 듣고 서로의 게임을 해 봤다.', photos:['photos/make1.jpg', 'photos/game2.jpg', 'photos/guide2.jpg', 'photos/final1.jpg'] } ] };
+  const LEADS = [['이광현', '기획 총괄, 주강사, AI 코딩과 웹 도구'], ['이우경', '주강사, 게임 규칙 강의, 이미지 포착 게임 진행'], ['백서윤', '주강사, 도시게임과 장소특정형 게임 강의']];
   const TOOLS = [['사운드 저니', BASE], ['도형 카메라', BASE + 'camera/'], ['캐릭터 메이커', BASE + 'character.html'], ['산책 기록', BASE + 'walk.html'], ['관찰 빙고', BASE], ['산책 교향곡', BASE], ['옥상 파쿠르', BASE + 'parkour.html']];
   const INSTR = [['도시 해킹', BASE + 'games/itaewon/index.html'], ['감시 놀이', BASE + 'games/itaewon/cctv.html'], ['손동작 콜라주', BASE + 'games/itaewon/hand.html'], ['숲속 미생물 탐험기', BASE + 'games/itaewon/microbe.html'], ['초현실 카메라 놀이', BASE + 'games/surreal/index.html']];
   // 거점 위치: 집을 중심으로 빙글빙글 돌아 나가는 소용돌이 위에 놓는다
@@ -1046,23 +1106,40 @@
     $('#memoTree').style.display = ''; memo.classList.remove('wide'); memo.classList.add('open'); typewrite(`${t.name}에서는 무슨 일이 있었을까? ${t.foot}`);
     if (fresh) plant(t.id);
   }
-  function openHouse() {   // 가운데 집: 교육 프로그램에 관한 것을 모두 모아 둔다
+  function openHouse() {   // 가운데 집: 지도 안에서는 짧게 알리고, 결과물과 프로그램 소개는 따로 여는 화면으로 보낸다
     cur = null; const all = visited.length >= TOTAL;
-    const vid = PROGRAM.video, ses = PROGRAM.sessions.map((q, i) => `<div><b><em>${i + 1}회</em>${esc(q.t)}<i>${esc(q.when)}</i></b><p>${esc(q.d)}</p>${q.photos && q.photos.length ? `<div class="ph">${q.photos.map(u => `<img src="${esc(u)}" alt="${esc(q.t)} 수업 사진" loading="lazy">`).join('')}</div>` : ''}</div>`).join('');
     body.innerHTML = `<span class="lab o">파프리 스튜디오 | 회나무로 13나길 40</span><h2>수상한 산책클럽: <span style="white-space:nowrap">에-움-길 우회로 404</span></h2>
       <div class="meta">2026 서울문화예술교육지원사업. 모든 산책이 여기서 출발해 여기로 돌아옵니다.</div>
-      <p>이태원과 용산 골목을 소리와 이미지, 움직임으로 다시 걸었습니다. 그 길에서 찾은 규칙으로 보드게임을 만들고 AI 바이브코딩으로 장소특정형 웹 게임에 옮긴 다음, 서로의 게임을 따라 동네를 걸었습니다. 기수마다 다섯 번 만났습니다.</p>
-      ${!vid ? '<div class="pvid empty">과정을 담은 기록 영상은 편집을 마치는 대로 이 자리에 올립니다.</div>' : /youtu/.test(vid) ? `<div class="pvid"><iframe src="${esc(vid)}" title="수상한 산책클럽 기록 영상" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>` : `<div class="pvid"><video src="${esc(vid)}" controls playsinline preload="metadata"></video></div>`}
-      <h3>다섯 번의 산책</h3><div class="ses">${ses}</div>
-      <h3>산책자들, 네 기수</h3><dl class="kv">${ORDER.map(c => `<dt>${COHORTS[c].name}</dt><dd>${esc(COHORTS[c].who)}, ${esc(COHORTS[c].when)}</dd>`).join('')}</dl>
-      <h3>산책 이끔이</h3><dl class="kv"><dt>이광현</dt><dd>기획 총괄, 주강사, 웹 도구</dd><dt>이우경</dt><dd>소리산책, 움직임산책</dd><dt>백서윤</dt><dd>이미지산책, 보드게임, 홍보</dd></dl>
-      <h3>수업에서 쓴 도구 ${TOOLS.length}</h3><ul style="columns:2;padding-left:18px;margin:0">${TOOLS.map(([n, u]) => `<li><a class="lnk" href="${u}" target="_blank" rel="noopener">${esc(n)} ↗</a></li>`).join('')}</ul>
-      <h3>이끔이가 만든 게임 ${INSTR.length}</h3><ul style="columns:2;padding-left:18px;margin:0">${INSTR.map(([n, u]) => `<li><a class="lnk" href="${u}" target="_blank" rel="noopener">${esc(n)} ↗</a></li>`).join('')}</ul>
-      <h3>참여자 결과물, ${visited.length}/${TOTAL} 찾음</h3>
-      <p>집을 둘러싼 표식은 참여자들이 만든 게임 자리입니다. ${all ? '전부 찾았습니다. 한 장으로 완성된 지도를 볼 수 있습니다.' : '전부 찾으면 한 장의 지도로 완성됩니다.'}</p>
-      <div class="memo-actions">${all && !overview ? '<button class="lnk play" id="lvMap">완성된 지도 보기 ⤢</button>' : ''}<button class="lnk" id="memoGo">${overview ? '닫기' : '닫고 계속 걷기'}</button>${overview ? '' : '<button class="lnk" id="houseList">거점 목록 열기</button>'}<a class="lnk" href="${BASE}" target="_blank" rel="noopener">프로그램 사이트 ↗</a></div>`;
-    $('#memoTree').style.display = 'none'; memo.classList.add('open', 'wide'); body.scrollTop = 0; typewrite(all ? `${KN} 그루가 자랐다. 창문에 불이 켜지고 걸어온 길이 한 장의 지도가 됐다.` : '돌아서 가는 길이 지도가 된다.');
+      <p>집을 둘러싼 표식은 참여자들이 만든 게임 자리입니다. 지금까지 ${visited.length}/${TOTAL}곳을 찾았습니다. ${all ? '전부 찾았습니다. 한 장으로 완성된 지도를 볼 수 있습니다.' : '전부 찾으면 한 장의 지도로 완성됩니다.'}</p>
+      <p>걷지 않고 결과물만 모아 보거나 수업 과정과 기록 영상을 보려면 아래 버튼을 누르세요.</p>
+      <div class="memo-actions"><button class="lnk play" data-arch="works">결과물 보기</button><button class="lnk play" data-arch="prog">프로그램 소개</button>${all && !overview ? '<button class="lnk" id="lvMap">완성된 지도 보기 ⤢</button>' : ''}<button class="lnk" id="memoGo">${overview ? '닫기' : '닫고 계속 걷기'}</button></div>`;
+    $('#memoTree').style.display = 'none'; memo.classList.remove('wide'); memo.classList.add('open'); body.scrollTop = 0; typewrite(all ? `${KN} 그루가 자랐다. 창문에 불이 켜지고 걸어온 길이 한 장의 지도가 됐다.` : '돌아서 가는 길이 지도가 된다.');
   }
+  // ── 결과물 모아 보기: 지도를 걷지 않고도 작품과 프로그램 소개를 본다 ──
+  const arch = $('#arch'), archOpen = () => !arch.hidden; let archTab = 'works';
+  function workCard(t) { const g = t.game, th = THUMBS[g.title];
+    return `<article class="wcard"><div class="th${th ? '' : ' none'}"${th ? ` style="background-image:url(thumbs/${th}.jpg)"` : ''} data-play="${t.id}" role="button" tabindex="0" aria-label="${esc(g.title)} 열기"></div><div class="tx"><span class="pl">${esc(t.name)}</span><b class="ti">〈${esc(g.title)}〉</b><span class="by">${esc(g.author)}</span><p>${esc(g.desc)}</p>${g.rule ? `<span class="q">“${esc(g.rule)}”</span>` : ''}<div class="act"><button class="lnk play" data-play="${t.id}">${g.win ? '새 창에서 하기 ↗' : '게임 하기'}</button>${(g.more || []).map(([n, u]) => `<a class="lnk" href="${u}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join('')}</div></div></article>`; }
+  function renderArch() { const made = TOWERS.filter(t => t.game.url), links = L => `<ul class="alist">${L.map(([n, u]) => `<li><a class="lnk" href="${u}" target="_blank" rel="noopener">${esc(n)} ↗</a></li>`).join('')}</ul>`;
+    arch.querySelectorAll('.atabs button').forEach(b => { const on = b.dataset.tab === archTab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    if (archTab === 'works') $('#archBody').innerHTML = `<div class="awrap"><span class="lab">참여자 결과물</span><h2>골목에서 만든 게임 ${made.length}편</h2>
+      <p>참여자들이 이태원과 용산 골목을 걸으며 만든 게임입니다. 그림을 누르면 바로 해 볼 수 있습니다. 밖에 나가 걸으면서 하는 게임이 많습니다.</p>
+      ${ORDER.map(c => { const ts = made.filter(t => t.cohort === c); return ts.length ? `<h3>${COHORTS[c].name} <small>${esc(COHORTS[c].who)} | ${esc(COHORTS[c].when)}</small></h3><div class="wgrid">${ts.map(workCard).join('')}</div>` : ''; }).join('')}
+      <h3>이끔이가 만든 게임</h3>${links(INSTR)}<h3>수업에서 쓴 도구</h3>${links(TOOLS)}</div>`;
+    else { const vid = PROGRAM.video, ses = PROGRAM.sessions.map(q => `<div><b>${esc(q.t)}<i>${esc(q.when)}</i></b><p>${esc(q.d)}</p>${q.photos && q.photos.length ? `<div class="ph">${q.photos.map(u => `<img src="${esc(u)}" alt="${esc(q.t)} 수업 사진" loading="lazy">`).join('')}</div>` : ''}</div>`).join('');
+      $('#archBody').innerHTML = `<div class="awrap"><span class="lab o">2026 서울문화예술교육지원사업</span><h2>수상한 산책클럽: <span style="white-space:nowrap">에-움-길 우회로 404</span></h2>
+      <p>${esc(PROGRAM.intro)}</p>
+      ${vid ? `<div class="pvid">${/youtu/.test(vid) ? `<iframe src="${esc(vid)}" title="수상한 산책클럽 기록 영상" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>` : `<video src="${esc(vid)}" controls playsinline preload="metadata"></video>`}</div><p class="vcap">수업을 마친 산책자들의 이야기를 담은 기록 영상입니다. ${PROGRAM.watch ? `<a class="lnk" href="${PROGRAM.watch}" target="_blank" rel="noopener">유튜브에서 보기 ↗</a>` : ''}</p>` : ''}
+      <h3>다섯 가지 산책</h3><p>${esc(PROGRAM.order)}</p><div class="ses">${ses}</div>
+      <h3>산책자들, 네 기수</h3><dl class="kv">${ORDER.map(c => `<dt>${COHORTS[c].name}</dt><dd>${esc(COHORTS[c].who)}, ${esc(COHORTS[c].when)}</dd>`).join('')}</dl>
+      <h3>산책 이끔이</h3><dl class="kv">${LEADS.map(([n, r]) => `<dt>${esc(n)}</dt><dd>${esc(r)}</dd>`).join('')}</dl>
+      <p class="acred">서울문화재단 ‘2026 서울 문화예술교육지원사업’ 공모 선정 〈수상한 산책클럽: 에-움-길 우회로 404〉<br>주최/주관: 파프리 스튜디오 | 후원: 서울특별시, 서울문화재단</p></div>`; } }
+  function openArch(tab) { if (tab) archTab = tab; target = null; keys = { l:0, r:0, u:0, d:0 }; quiet(true); arch.hidden = false; document.body.classList.remove('sidebar-open'); renderArch(); $('#archBody').scrollTop = 0; try { history.replaceState(null, '', archTab === 'prog' ? '#program' : '#works'); } catch (e) {} }
+  function closeArch() { if (!archOpen()) return; arch.hidden = true; $('#archBody').innerHTML = ''; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (!gameOpen()) quiet(false); if (coverOn()) introTap(); }
+  arch.addEventListener('click', e => { const tb = e.target.closest('[data-tab]'); if (tb) { archTab = tb.dataset.tab; renderArch(); $('#archBody').scrollTop = 0; try { history.replaceState(null, '', archTab === 'prog' ? '#program' : '#works'); } catch (er) {} return; }
+    const pl = e.target.closest('[data-play]'); if (pl) { const t = TOWERS.find(x => x.id === pl.dataset.play); if (!t) return; if (t.game.win) window.open(t.game.url, '_blank', 'noopener'); else openGame(t); } });
+  arch.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.th[data-play]')) { e.preventDefault(); e.target.click(); } });
+  $('#archMap').addEventListener('click', closeArch);
+  document.addEventListener('click', e => { const b = e.target.closest('[data-arch]'); if (b) { e.stopPropagation(); openArch(b.dataset.arch); } });
   function typewrite(text) { clearInterval(typeT); let i = 0; foot.textContent = ''; typeT = setInterval(() => { i++; foot.textContent = text.slice(0, i); if (i >= text.length) clearInterval(typeT); }, reduced ? 0 : 24); }
   function closeMemo() { if (!memoOpen()) return; memo.classList.remove('open', 'wide'); clearInterval(typeT); if (pendingLv) { const L = pendingLv; pendingLv = null; target = null; keys = { l:0, r:0, u:0, d:0 }; if (L.n === 4) finale(); else openLevel(L); } }
   // 소리: 일레븐랩스로 만든 음악과 효과음. 파일을 못 읽으면 작은 신시사이저 음으로 대신한다
@@ -1104,11 +1181,11 @@
   // 참여자 게임을 열면 지도 소리를 모두 끄고 전체 화면으로 띄운다
   function quiet(v) { hush = v; if (v) Object.keys(SND).forEach(n => { try { clearInterval(SND[n].fadeT); SND[n].pause(); } catch (e) {} }); }
   const gplay = $('#gplay'), gameOpen = () => !gplay.hidden;
-  function openGame(t) { const g = t.game; quiet(true); $('#gTitle').textContent = g.title; $('#gBy').textContent = g.author; $('#gNew').href = g.url; $('#gFrame').src = g.url; gplay.hidden = false; document.body.classList.add('gaming'); target = null; keys = { l:0, r:0, u:0, d:0 };
+  function openGame(t) { const g = t.game; quiet(true); $('#gClose').textContent = archOpen() ? '결과물로 돌아가기 ✕' : '지도로 돌아가기 ✕'; $('#gTitle').textContent = g.title; $('#gBy').textContent = g.author; $('#gNew').href = g.url; $('#gFrame').src = g.url; gplay.hidden = false; document.body.classList.add('gaming'); target = null; keys = { l:0, r:0, u:0, d:0 };
     try { const fs = gplay.requestFullscreen || gplay.webkitRequestFullscreen; if (fs) { const pr = fs.call(gplay); if (pr && pr.catch) pr.catch(() => {}); } } catch (e) {} }
-  function closeGame() { if (!gameOpen()) return; try { if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} $('#gFrame').src = 'about:blank'; gplay.hidden = true; document.body.classList.remove('gaming'); quiet(false); }
+  function closeGame() { if (!gameOpen()) return; try { if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} $('#gFrame').src = 'about:blank'; gplay.hidden = true; document.body.classList.remove('gaming'); quiet(archOpen()); }
   $('#gClose').addEventListener('click', closeGame);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) Object.keys(SND).forEach(n => { try { SND[n].pause(); } catch (e) {} }); else if (!gameOpen()) quiet(false); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) Object.keys(SND).forEach(n => { try { SND[n].pause(); } catch (e) {} }); else if (!gameOpen() && !archOpen()) quiet(false); });
   $('#sndBtn').addEventListener('click', () => setSound(!soundOn)); $('#musBtn').addEventListener('click', () => setMusic(!musicOn)); setSound(soundOn, true); setMusic(musicOn, true);
   ['pointerdown', 'keydown'].forEach(k => addEventListener(k, kick, { passive:true }));
   // 조우 컷씬(마주치면 바로 시작)
@@ -1251,6 +1328,7 @@
   addEventListener('keydown', e => {
     if (e.target.matches && e.target.matches('input,textarea')) return;
     if (gameOpen()) { if (e.key === 'Escape' && !(document.fullscreenElement || document.webkitFullscreenElement)) closeGame(); return; }
+    if (archOpen()) { if (e.key === 'Escape') closeArch(); return; }
     if (coverOn()) { if (e.key !== 'Tab') { e.preventDefault(); introTap(); } return; }
     if (finOpen()) { if (e.key !== 'Tab') { e.preventDefault(); if (performance.now() - finAt > 3200) closeFinale(); } return; }
     if (cutOpen()) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const b = $('#encBtn') || $('#cutGo'); if (b) b.click(); } else if (e.key === 'Escape') closeCut(); else if (KEY[e.key]) e.preventDefault(); return; }
@@ -1260,6 +1338,7 @@
     else if (e.key === 'm' || e.key === 'M') setOverview(!overview);
     else if (e.key === 'r' || e.key === 'R') { if (replay) endReplay(false); else startReplay(); }
     else if (e.key === 'l' || e.key === 'L') toggleSide();
+    else if (e.key === 'g' || e.key === 'G') openArch('works');
   });
   addEventListener('keyup', e => { if (KEY[e.key]) keys[KEY[e.key]] = 0; });
   addEventListener('blur', () => { keys = { l:0, r:0, u:0, d:0 }; });
@@ -1271,8 +1350,6 @@
   $('#moreBtn').addEventListener('click', () => { const s = $('#side'); s.classList.toggle('expanded'); $('#moreBtn').textContent = s.classList.contains('expanded') ? '접기 ▴' : '프로그램 소개 ▾'; });
   $('#trail').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; const t = TOWERS.find(x => x.id === b.dataset.go); if (planted(t.id)) { toast('이미 찾은 거점이다'); return; } beacon = t; toast(`나침반이 가리키는 곳: ${t.seen ? t.name : t.n + '번 거점'}`); if (innerWidth < 900) toggleSide(false); });
   $('#saveBtn').addEventListener('click', saveImage);
-  $('#infoBtn').addEventListener('click', openHouse);
-  $('#progBtn').addEventListener('click', () => { if (innerWidth < 900) toggleSide(false); openHouse(); });
   $('#backBtn').addEventListener('click', () => setOverview(false));
   let resetArm = 0;
   $('#resetBtn').addEventListener('click', () => { const b = $('#resetBtn'); if (Date.now() - resetArm > 4000) { resetArm = Date.now(); b.dataset.tip = '한 번 더 누르면 지워집니다'; b.classList.add('on', 'tipon'); setTimeout(() => { b.dataset.tip = '새 종이'; b.classList.remove('on', 'tipon'); }, 4000); return; } dirty = false; try { localStorage.removeItem(STORE); } catch (e) {} pts = []; location.reload(); });
@@ -1408,7 +1485,7 @@
     const T1 = 500, T2 = 2800, TEND = 5600; let timers = [];
     function go() { if (going || !built) return; going = true; cover.classList.remove('wait'); kick(); timers = [setTimeout(() => fm.classList.add('s1'), T1), setTimeout(() => { fm.classList.add('s2'); play('paper'); }, T2)]; introT = setTimeout(start, TEND); }
     introTap = () => { if (!built) return; if (!going) { play('paper'); go(); } else { timers.forEach(clearTimeout); start(); } };
-    cover.addEventListener('pointerdown', introTap);
+    cover.addEventListener('pointerdown', e => { if (e.target.closest('.cgo')) return; introTap(); });
     let rzT = 0; addEventListener('resize', () => { if (!built || cover.classList.contains('gone')) return; clearTimeout(rzT); rzT = setTimeout(() => { dims(); build(); }, 120); });
     window.__intro = { step:n => { fm.classList.toggle('s1', n >= 1); fm.classList.toggle('s2', n >= 2); }, go, tap:() => introTap() };
     const fontReady = document.fonts && document.fonts.load ? document.fonts.load('80px "Black Han Sans"', '수상한 산책클럽 에-움-길 우회로 404').catch(() => {}) : Promise.resolve();
@@ -1420,8 +1497,9 @@
       setTimeout(wait, 1500); });
   })();
   if (/[?&]sheet/.test(location.search)) { const sh = document.createElement('div'); sh.className = 'sheet'; sh.innerHTML = '<span class="lab">수상한 산책클럽 조우 도감</span><h1>지름길 밖에서 만나는 일곱 가지</h1><p>왼쪽이 만나기 전, 오른쪽이 만난 뒤입니다.</p><div class="sg"></div>'; document.body.appendChild(sh); const sg = sh.querySelector('.sg'); ETYPES.forEach(k => [false, true].forEach(m => { const d = document.createElement('div'); d.className = 'sc'; const sv = el('svg', { class:'art', viewBox:ARTVB }); d.appendChild(sv); drawHand(sv, k, m); d.insertAdjacentHTML('beforeend', `<b>${esc(ETYPE[k].name)}</b>${m ? esc(ETYPE[k].done) : esc(ETYPE[k].act)}`); sg.appendChild(d); })); $('#cover').classList.add('gone'); }
+  if (/^#(works|program)/.test(location.hash)) openArch(location.hash === '#program' ? 'prog' : 'works');
   requestAnimationFrame(loop);
-  window.__riso = { snd:SND, play, finale, buckets:() => buckets.map(b => b.o), gen:{ tree:genTree, peaks:genPeaks, grass:genGrass, mark:MARK, rng, el }, gait:() => GT.id, limb:() => 'frame ' + wfr + ' | ' + WKfig.getAttribute('transform'), bg:() => bgI, tick, start, plant, tune, openMemo, openHouse, setOverview, saveImage, meet, startCut, closeCut, encAct, startReplay: () => startReplay(), endReplay: () => endReplay(false), enc:ENC, lv:LV, curLv, goTo:(x, y) => { target = [x, y]; }, towers:TOWERS, state:() => ({ x:Math.round(me.x), y:Math.round(me.y), target, live: live && live.id, nearHouse, visited:visited.length, met:met.length, cut:cutOpen(), replay:replay ? replay.i : null, lv:curLv(), liveEnc: liveEnc && liveEnc.id, pts:pts.length / 2, trailLen:Math.round(trailLen), revealed:REV.filter(i => i.on).length, total:REV.length, overview, memo:memoOpen() }) };
+  window.__riso = { openArch, closeArch, snd:SND, play, finale, buckets:() => buckets.map(b => b.o), gen:{ tree:genTree, peaks:genPeaks, grass:genGrass, mark:MARK, rng, el }, gait:() => GT.id, limb:() => 'frame ' + wfr + ' | ' + WKfig.getAttribute('transform'), bg:() => bgI, tick, start, plant, tune, openMemo, openHouse, setOverview, saveImage, meet, startCut, closeCut, encAct, startReplay: () => startReplay(), endReplay: () => endReplay(false), enc:ENC, lv:LV, curLv, goTo:(x, y) => { target = [x, y]; }, towers:TOWERS, state:() => ({ x:Math.round(me.x), y:Math.round(me.y), target, live: live && live.id, nearHouse, visited:visited.length, met:met.length, cut:cutOpen(), replay:replay ? replay.i : null, lv:curLv(), liveEnc: liveEnc && liveEnc.id, pts:pts.length / 2, trailLen:Math.round(trailLen), revealed:REV.filter(i => i.on).length, total:REV.length, overview, memo:memoOpen() }) };
 })();
 </script>
 </html>

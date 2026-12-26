@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#05060f">
+<title>파란 구름의 오프로드 질주 🌥️🚙</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; width:100%; background:#05060f; overflow:hidden;
+    position:fixed; inset:0; overscroll-behavior:none; touch-action:none;
+    -webkit-user-select:none; user-select:none;
+    font-family:'Trebuchet MS','Segoe UI',sans-serif; color:#eef; }
+  #wrap { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; }
+  canvas { display:block; background:#10131f; box-shadow:0 0 60px rgba(60,120,220,.35);
+    max-width:100vw; max-height:100vh; touch-action:none; }
+  /* Overlay UI */
+  .screen { position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center; gap:18px;
+    background:rgba(6,8,18,.62); backdrop-filter:blur(2px); padding:24px; }
+  .hidden { display:none !important; }
+  h1 { font-size:clamp(28px,5vw,52px); letter-spacing:1px;
+    text-shadow:0 0 18px #3b8cff, 0 0 4px #fff; color:#bfe0ff; line-height:1.15; }
+  h2 { font-size:clamp(22px,4vw,40px); text-shadow:0 0 14px #ff5d6c; color:#ffd9dd; }
+  p { font-size:clamp(14px,2.2vw,19px); max-width:640px; line-height:1.6; color:#cfe2ff; }
+  .card { background:rgba(20,28,55,.78); border:1px solid rgba(110,160,255,.4);
+    border-radius:18px; padding:22px 28px; max-width:680px;
+    box-shadow:0 8px 40px rgba(0,0,0,.5); }
+  .btn { cursor:pointer; border:none; border-radius:40px; padding:14px 38px;
+    font-size:clamp(16px,2.4vw,22px); font-weight:bold; letter-spacing:1px;
+    color:#06122c; background:linear-gradient(135deg,#7fd0ff,#3b8cff);
+    box-shadow:0 6px 22px rgba(59,140,255,.55); transition:transform .12s, box-shadow .12s; }
+  .btn:hover { transform:translateY(-2px) scale(1.04); box-shadow:0 10px 30px rgba(59,140,255,.75); }
+  .btn.red { background:linear-gradient(135deg,#ff9aa6,#ff5d6c); box-shadow:0 6px 22px rgba(255,93,108,.55); color:#2c0610; }
+  .keys { display:flex; gap:22px; flex-wrap:wrap; justify-content:center; font-size:15px; color:#aec8ff; }
+  .keys b { color:#fff; }
+  .small { font-size:13px; color:#8fa8d8; }
+  .deck { width:min(560px,80vw); border-radius:14px; border:1px solid rgba(120,170,255,.35);
+    box-shadow:0 10px 40px rgba(0,0,0,.6); }
+  #lvlBanner { font-size:clamp(30px,6vw,64px); color:#fff; text-shadow:0 0 24px #3b8cff; }
+  .stat { font-size:18px; color:#bfe0ff; }
+  .stat b { color:#fff; font-size:22px; }
+  #muteBtn { position:absolute; top:12px; right:14px; z-index:50; cursor:pointer;
+    background:rgba(20,28,55,.7); border:1px solid rgba(120,170,255,.4); color:#cfe2ff;
+    border-radius:10px; padding:6px 12px; font-size:18px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game"></canvas>
+
+  <!-- 실시간 카메라 (배경으로 캔버스에 그림). 화면엔 숨김 -->
+  <video id="cam" playsinline muted autoplay
+    style="position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;left:-9999px;"></video>
+
+  <button id="muteBtn" title="음악 켜기/끄기">🔊</button>
+
+  <!-- TITLE -->
+  <div id="titleScreen" class="screen">
+    <div class="card">
+      <h1>🌥️ 파란 구름의<br>오프로드 질주 🚙</h1>
+      <img id="deckImg" class="deck" alt="무대" onerror="this.style.display='none'">
+      <p>당신은 <b>파란 쓰레기봉투 색 구름</b>이 되어 오프로드 차를 몰고
+      비포장도로를 달립니다. 미군기지 옆 부도심의 끝내주는 야경을 등지고,
+      양옆에서 달려드는 괴물들을 <b>총</b>으로 물리치세요.<br>
+      <b>레벨 8</b>까지 살아남아 <b>눈밭의 빨간 지붕 집</b>에 도착하면 끝!</p>
+      <div class="keys">
+        <span>📱 <b>화면을 드래그</b>해 이동 (PC: 방향키)</span>
+        <span>🔫 발사 <b>자동</b> · 정면으로 발사</span>
+        <span>🎤 <b>소리치면</b> 슬로우모션! 🐌</span>
+      </div>
+      <br>
+      <button class="btn" id="startBtn">게임 시작 ▶</button>
+      <p class="small">📷 시작하면 <b>카메라·마이크</b> 권한을 요청합니다 — 카메라 화면이 배경이 되고,
+      마이크 소리가 클수록 구름이 <b>슬로우모션</b>으로 느려져요! (거부해도 야경 배경으로 플레이 가능)</p>
+    </div>
+  </div>
+
+  <!-- LEVEL BANNER -->
+  <div id="levelScreen" class="screen hidden">
+    <div id="lvlBanner">LEVEL 1</div>
+    <p id="lvlDesc"></p>
+  </div>
+
+  <!-- GAME OVER -->
+  <div id="overScreen" class="screen hidden">
+    <div class="card">
+      <h2>💀 구름이 흩어졌다...</h2>
+      <p id="overText"></p>
+      <button class="btn red" id="retryBtn">다시 도전 🔁</button>
+    </div>
+  </div>
+
+  <!-- WIN -->
+  <div id="winScreen" class="screen hidden">
+    <div class="card">
+      <h2>🏡 도착! 눈밭의 빨간 지붕 집 ❄️</h2>
+      <p>파란 구름은 8개의 레벨을 모두 뚫고, 괴물들을 물리치며
+      눈밭 위 빨간 지붕의 집에 무사히 도착했습니다. 정말 평화롭네요. 🌨️🚙💙</p>
+      <p id="winStats" class="stat"></p>
+      <button class="btn" id="winRetryBtn">다시 플레이 ▶</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =======================================================================
+   파란 구름의 오프로드 질주 — 단일 파일 캔버스 게임
+   ======================================================================= */
+const cv = document.getElementById('game');
+const ctx = cv.getContext('2d');
+
+// 논리적 해상도(가로 9:16 세로형 화면)
+const W = 540, H = 900;
+cv.width = W; cv.height = H;
+
+// 화면 맞춤
+function fit(){
+  const r = Math.min(window.innerWidth/W, window.innerHeight/H);
+  cv.style.width = (W*r)+'px';
+  cv.style.height = (H*r)+'px';
+}
+window.addEventListener('resize', fit);
+window.addEventListener('orientationchange', ()=>setTimeout(fit,200));
+fit();
+
+/* ---------- 배경 이미지 로드 ---------- */
+const IMG = {};
+const imgFiles = {};
+for(const k in imgFiles){ const im=new Image(); im.src=imgFiles[k]; IMG[k]=im; }
+document.getElementById('deckImg').style.display='none';
+// 레벨별 하늘 배경
+const skyByLevel = ['sky1','sky2','sky3','sky4','sky5','sky6','sky1','sky2'];
+
+/* ---------- 실시간 카메라 + 마이크 ---------- */
+const camVideo = document.getElementById('cam');
+let camReady=false, mediaAsked=false;
+async function startMedia(){
+  if(mediaAsked) return; mediaAsked=true;
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video:{ facingMode:{ ideal:'environment' } }, audio:true  // 후면 카메라 우선
+    });
+    // 카메라 영상
+    camVideo.srcObject = stream;
+    try{ await camVideo.play(); }catch(e){}
+    camReady = true;
+    // 마이크 → 음량 분석
+    if(stream.getAudioTracks().length) Audio.attachMic(stream);
+  }catch(err){
+    // 권한 거부/미지원 → 사진 배경으로 폴백
+    console.warn('카메라/마이크 사용 불가, 사진 배경으로 진행:', err && err.name);
+    camReady = false;
+  }
+}
+
+/* =======================================================================
+   오디오 (WebAudio 절차적 음악 + 효과음)
+   ======================================================================= */
+const Audio = (()=>{
+  let actx=null, master=null, musicGain=null, musicTimer=null, muted=false, started=false;
+  let step=0;
+  let micAnalyser=null, micData=null, micLevel=0, micReady=false;
+  function ensure(){
+    if(actx) return;
+    actx = new (window.AudioContext||window.webkitAudioContext)();
+    master = actx.createGain(); master.gain.value=0.9; master.connect(actx.destination);
+    musicGain = actx.createGain(); musicGain.gain.value=0.0; musicGain.connect(master);
+  }
+  // ---- 마이크 연결 (스트림을 받아 음량 분석) ----
+  function attachMic(stream){
+    ensure();
+    if(actx.state==='suspended') actx.resume();
+    const src = actx.createMediaStreamSource(stream);
+    micAnalyser = actx.createAnalyser();
+    micAnalyser.fftSize = 512;
+    micData = new Uint8Array(micAnalyser.fftSize);
+    src.connect(micAnalyser);        // 스피커로는 보내지 않음(하울링 방지)
+    micReady = true;
+  }
+  // 0~1 사이로 정규화된 현재 마이크 음량(RMS, 부드럽게 평활화)
+  function micVolume(){
+    if(!micReady||!micAnalyser) return 0;
+    micAnalyser.getByteTimeDomainData(micData);
+    let sum=0;
+    for(let i=0;i<micData.length;i++){ const v=(micData[i]-128)/128; sum+=v*v; }
+    const rms=Math.sqrt(sum/micData.length);      // 대략 0~0.5
+    const norm=Math.min(1, rms*3.5);              // 감도 보정
+    micLevel += (norm-micLevel)*0.25;             // 스무딩
+    return micLevel;
+  }
+  function note(freq,t,dur,type,gain,dest){
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.type=type||'sine'; o.frequency.value=freq;
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(gain,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(dest||musicGain); o.start(t); o.stop(t+dur+0.05);
+  }
+  // 칠한 신스 진행 (Am - F - C - G 느낌)
+  const prog = [
+    [220.0,261.6,329.6], // Am
+    [174.6,220.0,261.6], // F
+    [261.6,329.6,392.0], // C
+    [196.0,246.9,392.0], // G
+  ];
+  const bass = [110.0,87.3,130.8,98.0];
+  function loop(){
+    if(!actx) return;
+    const t=actx.currentTime+0.05;
+    const bar = Math.floor(step/4)%4;
+    const beat = step%4;
+    // 베이스
+    note(bass[bar], t, 0.5, 'triangle', 0.22);
+    // 코드 아르페지오
+    const ch=prog[bar];
+    note(ch[beat%3]*2, t, 0.42, 'sine', 0.10);
+    if(beat%2===0) note(ch[(beat+1)%3]*4, t+0.12, 0.3, 'triangle', 0.05);
+    // 가벼운 하이햇(노이즈)
+    if(actx){
+      const n=actx.createBufferSource();
+      const b=actx.createBuffer(1, actx.sampleRate*0.03, actx.sampleRate);
+      const d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);
+      n.buffer=b; const g=actx.createGain(); g.gain.value=beat%2? 0.04:0.07;
+      const hp=actx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=6000;
+      n.connect(hp); hp.connect(g); g.connect(musicGain); n.start(t);
+    }
+    step++;
+  }
+  function startMusic(){
+    ensure();
+    if(actx.state==='suspended') actx.resume();
+    started=true;
+    musicGain.gain.cancelScheduledValues(actx.currentTime);
+    musicGain.gain.linearRampToValueAtTime(muted?0:0.5, actx.currentTime+1.5);
+    if(musicTimer) return;
+    musicTimer=setInterval(loop, 300); // 200bpm 16분음표 느낌
+  }
+  // ---- 효과음 ----
+  function sfx(type){
+    if(!actx||muted) return;
+    const t=actx.currentTime;
+    if(type==='shoot'){
+      note(880,t,0.08,'square',0.12,master);
+      note(440,t+0.01,0.10,'sawtooth',0.06,master);
+    } else if(type==='hit'){
+      const n=actx.createBufferSource();
+      const b=actx.createBuffer(1,actx.sampleRate*0.12,actx.sampleRate);
+      const d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,1.5);
+      n.buffer=b; const g=actx.createGain(); g.gain.value=0.25;
+      n.connect(g); g.connect(master); n.start(t);
+    } else if(type==='hurt'){
+      note(160,t,0.3,'sawtooth',0.25,master);
+      note(80,t,0.35,'square',0.18,master);
+    } else if(type==='pick'){
+      note(523,t,0.1,'square',0.15,master);
+      note(784,t+0.08,0.14,'square',0.15,master);
+      note(1047,t+0.16,0.18,'square',0.12,master);
+    } else if(type==='level'){
+      [523,659,784,1047].forEach((f,i)=>note(f,t+i*0.1,0.25,'triangle',0.18,master));
+    } else if(type==='win'){
+      [523,659,784,1047,1319,1047,1319,1568].forEach((f,i)=>note(f,t+i*0.14,0.4,'triangle',0.2,master));
+    } else if(type==='over'){
+      [392,330,262,196].forEach((f,i)=>note(f,t+i*0.18,0.5,'sawtooth',0.2,master));
+    }
+  }
+  function toggleMute(){
+    ensure(); muted=!muted;
+    if(musicGain) musicGain.gain.linearRampToValueAtTime(muted?0:0.5, actx.currentTime+0.2);
+    return muted;
+  }
+  return { startMusic, sfx, toggleMute, attachMic, micVolume,
+           get muted(){return muted;}, get micReady(){return micReady;} };
+})();
+
+/* =======================================================================
+   입력
+   ======================================================================= */
+const keys={};
+const mouse={x:W/2,y:H*0.4,down:false};
+let isTouch=false;
+// 터치(모바일): 화면 아무 곳이나 드래그한 이동량만큼 구름이 움직임(상대 드래그)
+const touch={active:false, sx:0, sy:0, px:0, py:0, tx:W/2, ty:H*0.74};
+
+addEventListener('keydown',e=>{
+  keys[e.key.toLowerCase()]=true;
+  if(e.key===' '){ keys[' ']=true; e.preventDefault(); }
+});
+addEventListener('keyup',e=>{ keys[e.key.toLowerCase()]=false; if(e.key===' ')keys[' ']=false; });
+
+// ---- 마우스(데스크톱): 조준 ----
+function ptr(e){
+  const r=cv.getBoundingClientRect();
+  mouse.x=(e.clientX-r.left)/r.width*W;
+  mouse.y=(e.clientY-r.top)/r.height*H;
+}
+// 퀴즈 버튼 히트 테스트
+function quizHit(cx,cy){
+  for(const b of quizBtns){ if(cx>=b.x&&cx<=b.x+b.w&&cy>=b.y&&cy<=b.y+b.h){ answerQuiz(b.i); return true; } }
+  return false;
+}
+cv.addEventListener('mousemove',ptr);
+cv.addEventListener('mousedown',e=>{
+  const r=cv.getBoundingClientRect();
+  const cx=(e.clientX-r.left)/r.width*W, cy=(e.clientY-r.top)/r.height*H;
+  if(state===STATE.QUIZ){ quizHit(cx,cy); return; }
+  mouse.down=true; ptr(e);
+});
+addEventListener('mouseup',()=>mouse.down=false);
+
+// ---- 터치(모바일): 상대 드래그로 이동 ----
+function tPos(e){
+  const r=cv.getBoundingClientRect(), t=e.touches[0]||e.changedTouches[0];
+  return { x:(t.clientX-r.left)/r.width*W, y:(t.clientY-r.top)/r.height*H };
+}
+cv.addEventListener('touchstart',e=>{
+  isTouch=true; const p=tPos(e);
+  if(state===STATE.QUIZ){ quizHit(p.x,p.y); e.preventDefault(); return; }
+  touch.active=true; touch.sx=p.x; touch.sy=p.y;
+  if(player){ touch.px=player.x; touch.py=player.y; touch.tx=player.x; touch.ty=player.y; }
+  e.preventDefault();
+},{passive:false});
+cv.addEventListener('touchmove',e=>{
+  if(touch.active){ const p=tPos(e);
+    touch.tx = Math.max(40, Math.min(W-40, touch.px + (p.x-touch.sx)));
+    touch.ty = Math.max(H*0.32, Math.min(H-70, touch.py + (p.y-touch.sy)));
+  }
+  e.preventDefault();
+},{passive:false});
+cv.addEventListener('touchend',e=>{ touch.active=false; e.preventDefault(); },{passive:false});
+cv.addEventListener('touchcancel',()=>{ touch.active=false; });
+
+/* =======================================================================
+   게임 상태
+   ======================================================================= */
+const STATE={TITLE:0,INTRO:1,PLAY:2,QUIZ:3,SMASH:4,FINALE:5,OVER:6,WIN:7};
+let state=STATE.TITLE;
+
+let player=null, bullets=[], monsters=[], items=[], particles=[], floaters=[];
+let level=1, levelProgress=0, levelTarget=1, roadY=0, score=0, monstersKilled=0;
+let spawnTimer=0, itemTimer=0, shootCooldown=0, gunLevel=1, gunTimer=0;
+let endHouse=null; // 마지막 레벨 집
+
+const LEVELS=8;
+
+/* ---------- 퀴즈 (레벨마다 하나씩, 정답 맞히면 돌파!) ---------- */
+const QUIZZES=[
+  { q:'제작자가 이태원으로 오면서 겪지 않았던 일은?',
+    a:['마약한 사람 보기','지하철에서 쓰러진 사람 보기','외국인 보기'], correct:[0] },
+  { q:'제작자가 이 수업을 하면서 가장 재밌었던 수업은?',
+    a:['도형 사진 찍기','바이브 코딩 게임 만들기','사운드저닝'], correct:[1] },
+  { q:'제작자가 여기서 가장 애정하는 쌤은?',
+    a:['메타','전기','구불'], correct:[0,1,2] },   // 모두 정답!
+  { q:'제작자가 가장 좋아하는 음식은?',
+    a:['엽떡','마라탕','요아정'], correct:[2] },
+  { q:'제작자가 가장 좋아하는 아티스트는?',
+    a:['아이유','윤마치','검정치마'], correct:[0] },
+  { q:'제작자가 가장 좋아하는 노래 제목은?',
+    a:['아이와 나의 바다','시간의 바깥','언럭키'], correct:[2] },
+  { q:'제작자가 윤마치의 노래 중 가장 좋아하는 노래는?',
+    a:['초록','퇴근길','항복'], correct:[0] },
+  { q:'제작자가 제일 좋아하는 쌤은?',
+    a:['김민정쌤','이가현쌤','정지훈쌤'], correct:[0] },
+];
+let curQuiz=null, quizBtns=[], quizWrong=-1, quizWrongT=0, quizPanelH=0, quizLockT=0;
+let smashT=0, smashShards=[];
+
+function levelConf(l){
+  // l: 1..8
+  return {
+    target: 900 + l*220,                 // 진행 거리(프레임 누적)
+    mSpeed: 1.6 + l*0.55,                // 괴물 속도(레벨마다 증가)
+    mInterval: Math.max(28, 80 - l*7),   // 스폰 간격(프레임)
+    mHp: 1 + Math.floor(l/3),            // 괴물 체력
+    scroll: 3.2 + l*0.45                 // 도로 스크롤 속도
+  };
+}
+
+function resetGame(){
+  player={ x:W/2, y:H*0.74, r:30, hp:100, maxhp:100, speed:5.2, hitFlash:0, bob:0 };
+  bullets=[]; monsters=[]; items=[]; particles=[]; floaters=[];
+  level=1; score=0; monstersKilled=0;
+  gunLevel=1; gunTimer=0; shootCooldown=0;
+  startLevel();
+}
+
+function startLevel(){
+  const c=levelConf(level);
+  levelProgress=0; levelTarget=c.target;
+  spawnTimer=40; itemTimer=180;
+  endHouse=null;
+  // 차 위치 리셋(퀴즈 돌파 후 정중앙에서 재시작)
+  if(player){ player.x=W/2; player.y=H*0.74; }
+  touch.tx=W/2; touch.ty=H*0.74; touch.active=false;
+  state=STATE.INTRO;
+  Audio.sfx('level');
+  const banner=document.getElementById('lvlBanner');
+  const desc=document.getElementById('lvlDesc');
+  banner.textContent = (level<LEVELS? 'LEVEL '+level : 'FINAL · LEVEL 8 ❄️');
+  desc.textContent = level<LEVELS
+    ? `괴물들이 더 빨라집니다. 야경을 등지고 계속 전진! (속도 단계 ${level}/8)`
+    : `마지막 구간! 눈밭이 보이기 시작합니다. 빨간 지붕 집을 찾아 도착하세요!`;
+  show('levelScreen');
+  setTimeout(()=>{ if(state===STATE.INTRO){ state=STATE.PLAY; hideAll(); } }, 1700);
+}
+
+/* ---------- 스폰 ---------- */
+function spawnMonster(){
+  const c=levelConf(level);
+  const side=Math.floor(Math.random()*3); // 0 left,1 right,2 top
+  let x,y,vx,vy;
+  const sp=c.mSpeed*(0.8+Math.random()*0.5);
+  if(side===0){ x=-30; y=80+Math.random()*(H*0.55); }
+  else if(side===1){ x=W+30; y=80+Math.random()*(H*0.55); }
+  else { x=60+Math.random()*(W-120); y=-30; }
+  monsters.push({
+    x,y, r:24+Math.random()*8, hp:c.mHp, maxhp:c.mHp, sp,
+    type:Math.floor(Math.random()*3), wob:Math.random()*6.28, hitFlash:0,
+    hue: [120,280,20,200][Math.floor(Math.random()*4)]
+  });
+}
+function spawnItem(){
+  items.push({ x:60+Math.random()*(W-120), y:-30, r:18, kind:'gun', spin:0 });
+}
+
+/* ---------- 발사 ---------- */
+function shoot(){
+  if(shootCooldown>0) return;
+  const rate = gunLevel>=2? 7 : 11;
+  shootCooldown=rate;
+  let ang=Math.atan2(mouse.y-player.y, mouse.x-player.x);
+  // 마우스가 차 아래/근처면 위쪽으로 발사
+  if(mouse.y>player.y-10) ang=-Math.PI/2 + (Math.random()-0.5)*0.2;
+  const spread = gunLevel>=3?[-0.22,0,0.22] : gunLevel>=2?[-0.12,0.12] : [0];
+  for(const s of spread){
+    const a=ang+s;
+    bullets.push({ x:player.x, y:player.y-10, vx:Math.cos(a)*12, vy:Math.sin(a)*12, r:6, life:80 });
+  }
+  Audio.sfx('shoot');
+  // 총구 화염
+  for(let i=0;i<4;i++) particles.push(mkPart(player.x,player.y-14,'#ffd36b',1.5));
+}
+
+function mkPart(x,y,color,scale){
+  return { x,y, vx:(Math.random()-0.5)*4*(scale||1), vy:(Math.random()-0.5)*4*(scale||1),
+    life:18+Math.random()*14, max:30, color, r:2+Math.random()*3 };
+}
+function burst(x,y,color,n){ for(let i=0;i<n;i++) particles.push(mkPart(x,y,color,2.2)); }
+function floatText(x,y,txt,color){ floaters.push({x,y,txt,color,life:50}); }
+
+/* =======================================================================
+   업데이트
+   ======================================================================= */
+function update(){
+  if(state===STATE.QUIZ){ updateQuiz(); return; }
+  if(state===STATE.SMASH){ updateSmash(); return; }
+  if(state===STATE.FINALE){ updateFinale(); return; }
+  if(state!==STATE.PLAY) return;
+  const c=levelConf(level);
+  roadY=(roadY+c.scroll)% 80;
+
+  // 진행도
+  levelProgress+=1;
+
+  // 🎤 마이크 음량으로 구름 속도 조절 (소리 크면 슬로우모션, 작으면 평범)
+  const vol = Audio.micReady ? Audio.micVolume() : 0;
+  player.micVol = vol;
+  // 마이크 사용 시: 조용하면 1배(평범), 크게 소리치면 최대 0.22배(슬로우모션)
+  const spd = player.speed * (Audio.micReady ? (1 - Math.min(1,vol)*0.78) : 1);
+  player.curSpeed = spd;
+
+  // 플레이어 이동 — 키보드(데스크톱) 또는 터치 드래그(모바일)
+  let mvx=0,mvy=0;
+  if(keys['arrowleft']||keys['a'])mvx-=1;
+  if(keys['arrowright']||keys['d'])mvx+=1;
+  if(keys['arrowup']||keys['w'])mvy-=1;
+  if(keys['arrowdown']||keys['s'])mvy+=1;
+  if(mvx||mvy){
+    const len=Math.hypot(mvx,mvy);
+    player.x+=mvx/len*spd; player.y+=mvy/len*spd;
+  } else if(isTouch){
+    // 목표점으로 이동 (마이크 슬로우모션이 이 속도에도 반영됨)
+    const tSpd=spd*2.4, dx=touch.tx-player.x, dy=touch.ty-player.y, d=Math.hypot(dx,dy);
+    if(d>0.5){ const step=Math.min(d,tSpd); player.x+=dx/d*step; player.y+=dy/d*step; }
+  }
+  player.x=Math.max(40,Math.min(W-40,player.x));
+  player.y=Math.max(H*0.32,Math.min(H-70,player.y));
+  // 모바일: 조준은 정면(위)으로 자동
+  if(isTouch){ mouse.x=player.x; mouse.y=player.y-220; }
+  player.bob+=0.25;
+  if(player.hitFlash>0)player.hitFlash--;
+
+  // 발사 (자동 연사 — 누르지 않아도 계속 발사)
+  if(shootCooldown>0)shootCooldown--;
+  shoot();
+  if(gunTimer>0){ gunTimer--; if(gunTimer===0) gunLevel=1; }
+
+  // 스폰 (레벨 목표에 거의 다다르면 스폰 멈춰 정리)
+  if(levelProgress<levelTarget-40){
+    spawnTimer--;
+    if(spawnTimer<=0){ spawnMonster(); spawnTimer=c.mInterval*(0.7+Math.random()*0.6); }
+  }
+  itemTimer--;
+  if(itemTimer<=0){ spawnItem(); itemTimer=520+Math.random()*300; }
+
+  // 총알
+  for(const b of bullets){ b.x+=b.vx; b.y+=b.vy; b.life--; }
+  bullets=bullets.filter(b=>b.life>0 && b.x>-20&&b.x<W+20&&b.y>-20&&b.y<H+20);
+
+  // 괴물
+  for(const m of monsters){
+    const a=Math.atan2(player.y-m.y, player.x-m.x);
+    m.wob+=0.15;
+    m.x+=Math.cos(a)*m.sp + Math.cos(m.wob)*0.8;
+    m.y+=Math.sin(a)*m.sp;
+    if(m.hitFlash>0)m.hitFlash--;
+    // 차와 충돌
+    if(Math.hypot(m.x-player.x,m.y-player.y) < m.r+player.r-6){
+      player.hp-=12; player.hitFlash=12; m.hp=0;
+      burst(m.x,m.y,'#ff8a5c',14); Audio.sfx('hurt');
+      if(player.hp<=0){ gameOver(); return; }
+    }
+  }
+  // 총알-괴물 충돌
+  for(const b of bullets){
+    for(const m of monsters){
+      if(m.hp>0 && Math.hypot(b.x-m.x,b.y-m.y)<m.r+b.r){
+        m.hp--; b.life=0; m.hitFlash=6;
+        burst(b.x,b.y,`hsl(${m.hue},80%,65%)`,6);
+        if(m.hp<=0){
+          monstersKilled++; score+=10*level;
+          burst(m.x,m.y,`hsl(${m.hue},80%,60%)`,16);
+          floatText(m.x,m.y,'+'+(10*level),'#bfe0ff');
+          Audio.sfx('hit');
+        }
+        break;
+      }
+    }
+  }
+  monsters=monsters.filter(m=>m.hp>0 && m.y<H+60 && m.x>-80&&m.x<W+80);
+  bullets=bullets.filter(b=>b.life>0);
+
+  // 아이템
+  for(const it of items){ it.y+=c.scroll; it.spin+=0.1;
+    if(Math.hypot(it.x-player.x,it.y-player.y)<it.r+player.r){
+      it.dead=true; gunLevel=Math.min(3,gunLevel+1); gunTimer=600;
+      Audio.sfx('pick'); floatText(player.x,player.y-40,'총 업그레이드!','#ffd36b');
+      burst(it.x,it.y,'#ffd36b',16);
+    }
+  }
+  items=items.filter(it=>!it.dead && it.y<H+40);
+
+  // 파티클
+  for(const p of particles){ p.x+=p.vx; p.y+=p.vy; p.vx*=0.92; p.vy*=0.92; p.life--; }
+  particles=particles.filter(p=>p.life>0);
+  for(const f of floaters){ f.y-=0.7; f.life--; }
+  floaters=floaters.filter(f=>f.life>0);
+
+  // 레벨 종료 → 퀴즈 등장 (모든 레벨)
+  if(levelProgress>=levelTarget){
+    startQuiz();
+  }
+}
+
+function gameOver(){
+  state=STATE.OVER; Audio.sfx('over');
+  document.getElementById('overText').innerHTML =
+    `레벨 <b>${level}</b>에서 괴물에게 둘러싸였습니다.<br>처치 <b>${monstersKilled}</b> · 점수 <b>${score}</b>`;
+  show('overScreen');
+}
+
+/* ---------- 퀴즈 ---------- */
+function startQuiz(){
+  curQuiz = QUIZZES[(level-1)%QUIZZES.length];
+  quizWrong=-1; quizWrongT=0;
+  monsters=[]; bullets=[];
+  // 버튼 사각형 계산 (캔버스 좌표)
+  const px=40, pw=W-80, py=150;
+  quizPanelH = 200 + curQuiz.a.length*96;
+  quizBtns=[];
+  const bx=px+22, bw=pw-44, bh=78, gap=18, top=py+150;
+  for(let i=0;i<curQuiz.a.length;i++)
+    quizBtns.push({x:bx, y:top+i*(bh+gap), w:bw, h:bh, i});
+  quizLockT=18;   // 등장 직후 잠깐 탭 무시(오작동 방지)
+  state=STATE.QUIZ;
+  Audio.sfx('level');
+}
+function answerQuiz(idx){
+  if(state!==STATE.QUIZ || !curQuiz || quizLockT>0) return;
+  if(curQuiz.correct.includes(idx)){
+    // 정답! 차가 퀴즈 화면을 박고 돌파
+    Audio.sfx('win');
+    smashT=0; smashShards=[];
+    const px=40, pw=W-80, py=150;
+    for(let i=0;i<26;i++) smashShards.push({
+      x:px+Math.random()*pw, y:py+Math.random()*quizPanelH,
+      vx:(Math.random()-0.5)*11, vy:-4-Math.random()*10,
+      rot:Math.random()*6.28, vr:(Math.random()-0.5)*0.4,
+      s:12+Math.random()*20, life:40+Math.random()*20 });
+    state=STATE.SMASH;
+  } else {
+    // 오답 — 다시 시도
+    quizWrong=idx; quizWrongT=40; Audio.sfx('hurt');
+  }
+}
+function updateQuiz(){
+  if(quizLockT>0) quizLockT--;
+  if(quizWrongT>0) quizWrongT--;
+  // 파티클만 잔잔히 유지
+  for(const p of particles){ p.x+=p.vx; p.y+=p.vy; p.vx*=0.92; p.vy*=0.92; p.life--; }
+  particles=particles.filter(p=>p.life>0);
+}
+function updateSmash(){
+  smashT++;
+  // 차가 위로 돌진
+  if(player){ player.y -= 16; if(player.y<-60) player.y=-60; }
+  for(const s of smashShards){ s.x+=s.vx; s.y+=s.vy; s.vy+=0.5; s.rot+=s.vr; s.life--; }
+  smashShards=smashShards.filter(s=>s.life>0);
+  if(smashT===2) burst(W/2, 150+quizPanelH*0.5, '#bfe0ff', 30);
+  if(smashT>=42){
+    // 다음 레벨로 (또는 마지막이면 엔딩)
+    if(level<LEVELS){ level++; startLevel(); }
+    else { startFinale(); }
+  }
+}
+function startFinale(){
+  // 마지막: 눈밭의 빨간 지붕 집으로
+  level=LEVELS; endHouse={ y:-260 };
+  if(player){ player.x=W/2; player.y=H*0.74; }
+  state=STATE.FINALE;
+}
+function updateFinale(){
+  const c=levelConf(LEVELS);
+  roadY=(roadY+c.scroll)%80;
+  if(endHouse){
+    endHouse.y += c.scroll*0.9;
+    // 살짝 몰이감: 파티클
+    if(player) player.bob+=0.25;
+    if(endHouse.y>player.y-120){
+      state=STATE.WIN; Audio.sfx('win');
+      document.getElementById('winStats').innerHTML =
+        `처치한 괴물 <b>${monstersKilled}</b> · 점수 <b>${score}</b>`;
+      show('winScreen');
+    }
+  }
+}
+
+/* =======================================================================
+   그리기
+   ======================================================================= */
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  drawBackground();
+  drawRoad();
+  if(endHouse) drawHouse();
+  for(const it of items) drawItem(it);
+  for(const m of monsters) drawMonster(m);
+  for(const b of bullets) drawBullet(b);
+  if(player) drawPlayer();
+  for(const p of particles) drawPart(p);
+  for(const f of floaters) drawFloat(f);
+  if(state===STATE.PLAY||state===STATE.INTRO) drawHUD();
+  if(state===STATE.QUIZ||state===STATE.SMASH) drawQuiz();
+}
+
+/* ---------- 퀴즈 화면 그리기 ---------- */
+function wrapText(txt, x, y, maxW, lh){
+  const words=txt.split(''); let line='', yy=y;
+  for(let i=0;i<words.length;i++){
+    const test=line+words[i];
+    if(ctx.measureText(test).width>maxW && line){ ctx.fillText(line,x,yy); line=words[i]; yy+=lh; }
+    else line=test;
+  }
+  ctx.fillText(line,x,yy); return yy;
+}
+function drawQuiz(){
+  if(!curQuiz) return;
+  const px=40, pw=W-80, py=150;
+  const smashing = state===STATE.SMASH;
+  // 어두운 배경
+  ctx.save();
+  ctx.fillStyle='rgba(6,8,18,'+(smashing?0.35:0.72)+')'; ctx.fillRect(0,0,W,H);
+
+  if(smashing){
+    // 깨진 패널 조각
+    for(const s of smashShards){
+      ctx.save(); ctx.translate(s.x,s.y); ctx.rotate(s.rot);
+      ctx.globalAlpha=Math.max(0,s.life/50);
+      ctx.fillStyle='#1b2b4d'; ctx.strokeStyle='#5b8bd6'; ctx.lineWidth=2;
+      ctx.fillRect(-s.s/2,-s.s/2,s.s,s.s); ctx.strokeRect(-s.s/2,-s.s/2,s.s,s.s);
+      ctx.restore();
+    }
+    ctx.globalAlpha=1;
+    ctx.fillStyle='#ffe27a'; ctx.font='bold 40px Trebuchet MS'; ctx.textAlign='center';
+    ctx.fillText('돌파! 💥', W/2, py+quizPanelH*0.4);
+    ctx.restore(); return;
+  }
+
+  // 패널
+  ctx.fillStyle='rgba(20,28,55,0.96)'; ctx.strokeStyle='rgba(120,170,255,0.6)'; ctx.lineWidth=3;
+  roundRect(px,py,pw,quizPanelH,20); ctx.fill(); ctx.stroke();
+  // 레벨 배지
+  ctx.fillStyle='#7fd0ff'; ctx.font='bold 15px Trebuchet MS'; ctx.textAlign='center';
+  ctx.fillText('🚩 LEVEL '+level+' 통과 퀴즈', W/2, py+34);
+  // 질문
+  ctx.fillStyle='#fff'; ctx.font='bold 21px Trebuchet MS'; ctx.textAlign='center';
+  wrapText(curQuiz.q, W/2, py+72, pw-56, 28);
+  // 보기 버튼
+  ctx.font='bold 19px Trebuchet MS';
+  for(const b of quizBtns){
+    const wrong = (b.i===quizWrong && quizWrongT>0);
+    const shake = wrong? Math.sin(quizWrongT*0.9)*4 : 0;
+    ctx.save(); ctx.translate(shake,0);
+    ctx.fillStyle = wrong? 'rgba(120,30,40,0.95)' : 'rgba(40,60,110,0.95)';
+    ctx.strokeStyle = wrong? '#ff5d6c' : 'rgba(150,190,255,0.7)'; ctx.lineWidth=2.5;
+    roundRect(b.x,b.y,b.w,b.h,14); ctx.fill(); ctx.stroke();
+    // 번호 원
+    ctx.fillStyle= wrong? '#ff8a97' : '#7fd0ff';
+    ctx.beginPath(); ctx.arc(b.x+34,b.y+b.h/2,17,0,7); ctx.fill();
+    ctx.fillStyle='#06122c'; ctx.font='bold 19px Trebuchet MS'; ctx.textAlign='center';
+    ctx.fillText((b.i+1)+'', b.x+34, b.y+b.h/2+7);
+    // 보기 텍스트
+    ctx.fillStyle='#eaf2ff'; ctx.font='bold 19px Trebuchet MS'; ctx.textAlign='left';
+    ctx.fillText(curQuiz.a[b.i], b.x+62, b.y+b.h/2+7);
+    ctx.restore();
+  }
+  // 안내
+  ctx.fillStyle= quizWrongT>0? '#ff9aa6' : '#9fb8e6';
+  ctx.font='bold 15px Trebuchet MS'; ctx.textAlign='center';
+  ctx.fillText(quizWrongT>0? '땡! 다시 골라보세요 🙅' : '정답을 탭하면 차가 돌파합니다! 🚙💨',
+    W/2, py+quizPanelH-18);
+  ctx.restore();
+}
+
+// 사진/카메라가 없을 때 쓰는 절차적 밤하늘 (별·달·도시 실루엣)
+let _stars=null, _city=null;
+function proceduralSky(finalLevel){
+  const skyH=H*0.5;
+  if(!_stars){
+    _stars=[]; for(let i=0;i<70;i++) _stars.push({x:(i*97)%W, y:(i*53)%(skyH*0.75), r:(i%3)*0.5+0.5, tw:i});
+    _city=[]; for(let i=0;i<18;i++) _city.push({bh:22+((i*37)%64), lit:(i*7)%3});
+  }
+  const g=ctx.createLinearGradient(0,0,0,skyH);
+  if(finalLevel){ g.addColorStop(0,'#aebfe0'); g.addColorStop(1,'#dae6f6'); }
+  else { g.addColorStop(0,'#080f28'); g.addColorStop(0.55,'#152548'); g.addColorStop(1,'#2b3f6b'); }
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,skyH);
+  if(!finalLevel){
+    const tb = player? player.bob : 0;
+    // 별
+    ctx.fillStyle='#fff';
+    for(const s of _stars){ ctx.globalAlpha=0.35+0.45*Math.abs(Math.sin(tb*0.08+s.tw)); ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,7); ctx.fill(); }
+    ctx.globalAlpha=1;
+    // 달
+    ctx.fillStyle='#f6f4dc'; ctx.beginPath(); ctx.arc(W*0.8, skyH*0.26, 20,0,7); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.08)'; ctx.beginPath(); ctx.arc(W*0.8, skyH*0.26, 30,0,7); ctx.fill();
+    // 도시 실루엣 + 창문 불빛
+    const bw=W/_city.length;
+    for(let i=0;i<_city.length;i++){ const c=_city[i], bx=i*bw, by=skyH-c.bh;
+      ctx.fillStyle='#0a1124'; ctx.fillRect(bx, by, bw-1.5, c.bh);
+      ctx.fillStyle='rgba(255,214,130,0.75)';
+      for(let w=0; w<4; w++){ if((i+w+c.lit)%2===0){ const wy=by+5+w*9; if(wy<skyH-3) ctx.fillRect(bx+4+(w%2)*8, wy, 3,3); } }
+    }
+  }
+}
+
+function drawBackground(){
+  const finalLevel=(level===LEVELS);
+  const skyH=H*0.5;
+  ctx.save();
+  // 📷 실시간 카메라가 준비됐으면 카메라 영상을 배경으로
+  if(camReady && camVideo.readyState>=2 && camVideo.videoWidth){
+    const vw=camVideo.videoWidth, vh=camVideo.videoHeight;
+    const ratio=Math.max(W/vw, skyH/vh);
+    const dw=vw*ratio, dh=vh*ratio;
+    ctx.globalAlpha = finalLevel?0.4:1;
+    // 후면 카메라 — 반전 없이 풍경 그대로
+    ctx.drawImage(camVideo, (W-dw)/2, (skyH-dh)/2, dw, dh);
+  } else {
+    // 카메라 미사용 → 야경 사진이 있으면 사진, 없으면 절차적 밤하늘
+    const key=skyByLevel[(level-1)%LEVELS];
+    const im=IMG[key];
+    if(im && im.complete && im.naturalWidth){
+      const ratio=Math.max(W/im.naturalWidth, skyH/im.naturalHeight);
+      const dw=im.naturalWidth*ratio, dh=im.naturalHeight*ratio;
+      ctx.globalAlpha = finalLevel?0.32:0.85;
+      ctx.drawImage(im,(W-dw)/2,(skyH-dh)/2,dw,dh);
+    } else {
+      proceduralSky(finalLevel);
+    }
+  }
+  ctx.restore();
+  // 마지막 레벨이면 눈/밤 → 밝은 눈하늘로 (반투명: 카메라/사진이 은은히 비침)
+  if(finalLevel){
+    const g=ctx.createLinearGradient(0,0,0,H*0.5);
+    g.addColorStop(0,'rgba(185,201,232,0.78)'); g.addColorStop(1,'rgba(223,233,247,0.82)');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H*0.5);
+  }
+  // 지평선 어둡게 그라데이션
+  const g2=ctx.createLinearGradient(0,H*0.32,0,H*0.55);
+  g2.addColorStop(0,'rgba(8,10,22,0)');
+  g2.addColorStop(1, finalLevel?'#e9f1fb':'#0b1326');
+  ctx.fillStyle=g2; ctx.fillRect(0,H*0.32,W,H*0.25);
+}
+
+function drawRoad(){
+  const finalLevel=(level===LEVELS);
+  const horizon=H*0.5;
+  // 땅
+  if(finalLevel){
+    // 눈밭
+    const g=ctx.createLinearGradient(0,horizon,0,H);
+    g.addColorStop(0,'#dbe6f5'); g.addColorStop(1,'#f4f9ff');
+    ctx.fillStyle=g; ctx.fillRect(0,horizon,W,H-horizon);
+  } else {
+    const g=ctx.createLinearGradient(0,horizon,0,H);
+    g.addColorStop(0,'#2a2118'); g.addColorStop(1,'#0e0b08');
+    ctx.fillStyle=g; ctx.fillRect(0,horizon,W,H-horizon);
+  }
+  // 사다리꼴 비포장 도로
+  const roadCol = finalLevel? '#cfd9ea' : '#5b4a35';
+  const roadEdge= finalLevel? '#aebcd2' : '#3a2e20';
+  ctx.beginPath();
+  ctx.moveTo(W*0.4,horizon); ctx.lineTo(W*0.6,horizon);
+  ctx.lineTo(W*0.95,H); ctx.lineTo(W*0.05,H); ctx.closePath();
+  ctx.fillStyle=roadCol; ctx.fill();
+  // 도로 가장자리
+  ctx.lineWidth=6; ctx.strokeStyle=roadEdge; ctx.stroke();
+  // 스크롤되는 도로 질감(가로 줄/자갈)
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(W*0.4,horizon); ctx.lineTo(W*0.6,horizon);
+  ctx.lineTo(W*0.95,H); ctx.lineTo(W*0.05,H); ctx.closePath(); ctx.clip();
+  for(let i=-1;i<14;i++){
+    const yy=horizon + ((i*80 + (roadY||0)) );
+    const t=(yy-horizon)/(H-horizon);
+    const w=(0.1+0.85*t)*W;
+    ctx.fillStyle = finalLevel
+      ? `rgba(255,255,255,${0.15+0.1*Math.random()*0})`
+      : `rgba(0,0,0,${0.10+0.04*((i%2))})`;
+    ctx.fillRect(W/2-w/2, yy, w, 10*(0.4+t));
+    // 비포장 자갈 점
+    if(!finalLevel){
+      ctx.fillStyle='rgba(255,230,180,0.06)';
+      for(let j=0;j<3;j++){
+        const rx=W/2 + (Math.sin(i*3+j)*w*0.4);
+        ctx.fillRect(rx, yy+4, 3*(0.5+t),3*(0.5+t));
+      }
+    }
+  }
+  ctx.restore();
+  // 중앙선
+  ctx.save();
+  ctx.strokeStyle= finalLevel?'rgba(120,140,180,0.5)':'rgba(255,220,140,0.35)';
+  ctx.lineWidth=4; ctx.setLineDash([20,26]); ctx.lineDashOffset=-(roadY||0)*2;
+  ctx.beginPath(); ctx.moveTo(W/2,horizon); ctx.lineTo(W/2,H); ctx.stroke();
+  ctx.restore();
+
+  // 눈밭 레벨이면 양옆에 눈송이
+  if(finalLevel){
+    ctx.fillStyle='rgba(255,255,255,0.9)';
+    for(let i=0;i<30;i++){
+      const sx=(i*53 + (roadY||0)*3)%W;
+      const sy=(i*87 + (roadY||0)*4)%H;
+      ctx.beginPath(); ctx.arc(sx,sy,2,0,7); ctx.fill();
+    }
+  }
+}
+
+function drawHouse(){
+  // 눈밭 위 빨간 지붕 집
+  const cx=W/2, baseY=endHouse.y;
+  const bw=150, bh=110;
+  ctx.save();
+  // 그림자
+  ctx.fillStyle='rgba(80,90,110,0.25)';
+  ctx.beginPath(); ctx.ellipse(cx,baseY+bh+10,bw*0.7,18,0,0,7); ctx.fill();
+  // 벽
+  ctx.fillStyle='#f3ead9'; ctx.fillRect(cx-bw/2,baseY,bw,bh);
+  ctx.strokeStyle='#cbb89a'; ctx.lineWidth=3; ctx.strokeRect(cx-bw/2,baseY,bw,bh);
+  // 빨간 지붕
+  ctx.fillStyle='#d83a32';
+  ctx.beginPath();
+  ctx.moveTo(cx-bw/2-18,baseY); ctx.lineTo(cx,baseY-58); ctx.lineTo(cx+bw/2+18,baseY);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#9e231d'; ctx.stroke();
+  // 지붕 눈
+  ctx.fillStyle='#fff'; ctx.beginPath();
+  ctx.moveTo(cx-bw/2-18,baseY); ctx.lineTo(cx,baseY-58); ctx.lineTo(cx-bw*0.15,baseY-30);
+  ctx.closePath(); ctx.fill();
+  // 문
+  ctx.fillStyle='#8a5a36'; ctx.fillRect(cx-22,baseY+bh-52,44,52);
+  ctx.fillStyle='#ffd36b'; ctx.fillRect(cx+8,baseY+bh-30,5,5);
+  // 창문(불빛)
+  ctx.fillStyle='#ffe9a8'; ctx.fillRect(cx-bw/2+18,baseY+22,34,30);
+  ctx.fillStyle='#ffe9a8'; ctx.fillRect(cx+bw/2-52,baseY+22,34,30);
+  ctx.strokeStyle='#b89a6a'; ctx.lineWidth=2;
+  ctx.strokeRect(cx-bw/2+18,baseY+22,34,30); ctx.strokeRect(cx+bw/2-52,baseY+22,34,30);
+  // 굴뚝 연기
+  ctx.fillStyle='#7a4a2c'; ctx.fillRect(cx+bw*0.22,baseY-46,16,26);
+  ctx.fillStyle='rgba(230,235,245,0.7)';
+  for(let i=0;i<3;i++){ ctx.beginPath();
+    ctx.arc(cx+bw*0.30+Math.sin(player.bob*0.3+i)*6, baseY-60-i*18, 7+i*2,0,7); ctx.fill(); }
+  ctx.restore();
+}
+
+function drawPlayer(){
+  const x=player.x, y=player.y + Math.sin(player.bob)*2;
+  ctx.save();
+  if(player.hitFlash>0 && player.hitFlash%4<2) ctx.globalAlpha=0.4;
+  ctx.translate(x,y);
+
+  // 슬로우모션 시각 효과 (마이크 소리가 클수록 강해짐)
+  const slow = Math.max(0, 1-(player.curSpeed||player.speed)/player.speed); // 0(평범)~0.78(슬로우)
+  if(slow>0.12){
+    const t=(player.bob||0);
+    // 파랗게 맥동하는 슬로우 오라
+    ctx.strokeStyle='rgba(120,200,255,'+Math.min(0.6,slow*0.7)+')';
+    ctx.lineWidth=2.5;
+    for(let k=0;k<3;k++){ const rr=44+k*10+Math.sin(t*0.15+k)*4;
+      ctx.beginPath(); ctx.ellipse(0,6,rr,rr*0.7,0,0,7); ctx.stroke(); }
+    // SLOW 라벨
+    ctx.fillStyle='rgba(160,220,255,'+Math.min(0.9,0.4+slow)+')';
+    ctx.font='bold 13px Trebuchet MS'; ctx.textAlign='center';
+    ctx.fillText('🐌 SLOW', 0, -46);
+  }
+
+  // 그림자
+  ctx.fillStyle='rgba(0,0,0,0.35)';
+  ctx.beginPath(); ctx.ellipse(0,44,44,13,0,0,7); ctx.fill();
+
+  // 바퀴 (큰 오프로드 타이어) — 차체 뒤에 먼저
+  drawWheel(-36,26,15); drawWheel(36,26,15);
+  drawWheel(-34,-18,13); drawWheel(34,-18,13);
+
+  // 앞 후드 + 헤드라이트
+  ctx.fillStyle='#1c3350'; roundRect(-30,-34,60,16,7); ctx.fill();
+  ctx.fillStyle='#fff3b0';
+  ctx.beginPath(); ctx.arc(-20,-29,4.5,0,7); ctx.fill();
+  ctx.beginPath(); ctx.arc(20,-29,4.5,0,7); ctx.fill();
+
+  // 차체 (오프로드 바디)
+  ctx.fillStyle='#28466f'; roundRect(-35,-26,70,60,13); ctx.fill();
+  ctx.strokeStyle='#14263c'; ctx.lineWidth=3; roundRect(-35,-26,70,60,13); ctx.stroke();
+  // 사이드 하이라이트
+  ctx.fillStyle='rgba(120,175,240,0.35)'; roundRect(-31,-22,62,8,4); ctx.fill();
+
+  // 콕핏(운전석) — 어두운 실내
+  ctx.fillStyle='#0d1a2b'; roundRect(-25,-12,50,40,11); ctx.fill();
+
+  // ▼ 구름 캐릭터가 콕핏 '안에' 앉아 있음 (콕핏으로 클립)
+  ctx.save();
+  roundRect(-25,-12,50,40,11); ctx.clip();
+  ctx.translate(0, 8 + Math.sin(player.bob)*1.5);   // 좌석에 앉은 높이
+  ctx.fillStyle='rgba(70,150,235,0.96)';
+  const puffs=[[-15,2,12],[-4,-6,14],[9,-3,12],[17,3,10],[0,4,15],[-9,6,11]];
+  for(const [px,py,pr] of puffs){ ctx.beginPath(); ctx.arc(px,py,pr,0,7); ctx.fill(); }
+  // 비닐 하이라이트
+  ctx.fillStyle='rgba(190,225,255,0.5)';
+  ctx.beginPath(); ctx.ellipse(-4,-8,8,4,-0.5,0,7); ctx.fill();
+  // 눈
+  ctx.fillStyle='#0a1830';
+  ctx.beginPath(); ctx.arc(-5,-1,2.8,0,7); ctx.fill();
+  ctx.beginPath(); ctx.arc(6,-1,2.8,0,7); ctx.fill();
+  // 볼터치
+  ctx.fillStyle='rgba(255,150,170,0.5)';
+  ctx.beginPath(); ctx.arc(-10,4,2.6,0,7); ctx.fill();
+  ctx.beginPath(); ctx.arc(11,4,2.6,0,7); ctx.fill();
+  // 입 — 소리치면 크게 벌어짐(함성)
+  const mo = 1 + Math.min(1,(player.micVol||0))*3.2;
+  ctx.fillStyle='#3a0a18';
+  ctx.beginPath(); ctx.ellipse(1,6,3.2, 1.6*mo, 0, 0,7); ctx.fill();
+  ctx.restore();
+
+  // 콕핏 테두리 + 앞유리 바 + 롤케이지 (구름 앞을 지나 '탑승' 강조)
+  ctx.strokeStyle='#14263c'; ctx.lineWidth=4; roundRect(-25,-12,50,40,11); ctx.stroke();
+  ctx.strokeStyle='rgba(170,205,255,0.55)'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(-25,-3); ctx.lineTo(25,-3); ctx.stroke();     // 앞유리 프레임
+  ctx.strokeStyle='rgba(30,50,75,0.9)'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(-14,-12); ctx.lineTo(-14,28); ctx.stroke();   // 롤바 세로
+  ctx.beginPath(); ctx.moveTo(14,-12); ctx.lineTo(14,28); ctx.stroke();
+  // 스티어링 휠
+  ctx.strokeStyle='#0c1524'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.arc(0,24,7,0,7); ctx.stroke();
+  ctx.restore();
+
+  // 조준선
+  if(state===STATE.PLAY){
+    ctx.save(); ctx.strokeStyle='rgba(140,200,255,0.35)'; ctx.lineWidth=1.5;
+    ctx.setLineDash([4,6]);
+    ctx.beginPath(); ctx.moveTo(x,y-14); ctx.lineTo(mouse.x,mouse.y); ctx.stroke();
+    ctx.restore();
+    // 조준점
+    ctx.strokeStyle='rgba(255,120,140,0.8)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(mouse.x,mouse.y,9,0,7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(mouse.x-13,mouse.y); ctx.lineTo(mouse.x+13,mouse.y);
+    ctx.moveTo(mouse.x,mouse.y-13); ctx.lineTo(mouse.x,mouse.y+13); ctx.stroke();
+  }
+}
+
+function drawMonster(m){
+  ctx.save(); ctx.translate(m.x,m.y);
+  const c=`hsl(${m.hue},65%,${m.hitFlash>0?80:48}%)`;
+  const c2=`hsl(${m.hue},70%,38%)`;
+  // 몸통
+  ctx.fillStyle=c;
+  const wob=Math.sin(m.wob)*2;
+  ctx.beginPath(); ctx.arc(0,wob,m.r,0,7); ctx.fill();
+  // 삐죽삐죽 (type별)
+  ctx.fillStyle=c2;
+  const spikes = m.type===0?6:m.type===1?8:5;
+  for(let i=0;i<spikes;i++){ const a=i/spikes*7+ m.wob*0.2;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a)*m.r,Math.sin(a)*m.r+wob);
+    ctx.lineTo(Math.cos(a)*(m.r+9),Math.sin(a)*(m.r+9)+wob);
+    ctx.lineTo(Math.cos(a+0.3)*m.r,Math.sin(a+0.3)*m.r+wob);
+    ctx.closePath(); ctx.fill();
+  }
+  // 눈
+  ctx.fillStyle='#fff';
+  ctx.beginPath(); ctx.arc(-7,wob-3,6,0,7); ctx.fill();
+  ctx.beginPath(); ctx.arc(7,wob-3,6,0,7); ctx.fill();
+  ctx.fillStyle='#200';
+  const ea=Math.atan2(player.y-m.y,player.x-m.x);
+  ctx.beginPath(); ctx.arc(-7+Math.cos(ea)*2,wob-3+Math.sin(ea)*2,3,0,7); ctx.fill();
+  ctx.beginPath(); ctx.arc(7+Math.cos(ea)*2,wob-3+Math.sin(ea)*2,3,0,7); ctx.fill();
+  // 입(이빨)
+  ctx.fillStyle='#3a0008';
+  ctx.beginPath(); ctx.arc(0,wob+7,5,0,Math.PI); ctx.fill();
+  ctx.fillStyle='#fff';
+  ctx.beginPath(); ctx.moveTo(-4,wob+7); ctx.lineTo(-2,wob+12); ctx.lineTo(0,wob+7); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(2,wob+7); ctx.lineTo(4,wob+11); ctx.lineTo(6,wob+7); ctx.fill();
+  // 체력바
+  if(m.maxhp>1){
+    ctx.fillStyle='rgba(0,0,0,0.4)'; ctx.fillRect(-m.r,-m.r-12,m.r*2,4);
+    ctx.fillStyle='#7dff9b'; ctx.fillRect(-m.r,-m.r-12,m.r*2*(m.hp/m.maxhp),4);
+  }
+  ctx.restore();
+}
+
+function drawBullet(b){
+  ctx.save();
+  ctx.fillStyle='#fff6c2';
+  ctx.shadowColor='#ffd36b'; ctx.shadowBlur=10;
+  ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,7); ctx.fill();
+  ctx.restore();
+}
+function drawItem(it){
+  ctx.save(); ctx.translate(it.x,it.y); ctx.rotate(Math.sin(it.spin)*0.3);
+  // 빛나는 후광
+  ctx.fillStyle='rgba(255,211,107,0.25)';
+  ctx.beginPath(); ctx.arc(0,0,it.r+8,0,7); ctx.fill();
+  // 총 아이콘
+  ctx.fillStyle='#2c3550'; roundRect(-14,-5,22,10,3); ctx.fill();
+  ctx.fillStyle='#4a577a'; ctx.fillRect(6,-4,10,5);
+  ctx.fillStyle='#2c3550'; ctx.fillRect(-8,4,7,10);
+  ctx.fillStyle='#ffd36b'; ctx.font='bold 14px sans-serif'; ctx.textAlign='center';
+  ctx.fillText('🔫',0,-16);
+  ctx.restore();
+}
+function drawPart(p){
+  ctx.save(); ctx.globalAlpha=Math.max(0,p.life/p.max);
+  ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill();
+  ctx.restore();
+}
+function drawFloat(f){
+  ctx.save(); ctx.globalAlpha=Math.max(0,f.life/50);
+  ctx.fillStyle=f.color; ctx.font='bold 18px Trebuchet MS'; ctx.textAlign='center';
+  ctx.fillText(f.txt,f.x,f.y); ctx.restore();
+}
+
+function drawHUD(){
+  // 체력바
+  ctx.save();
+  ctx.fillStyle='rgba(10,16,32,0.7)'; roundRect(14,14,210,26,8); ctx.fill();
+  ctx.fillStyle='#3a1320'; roundRect(20,20,160,14,6); ctx.fill();
+  const hpc = player.hp>50?'#7dff9b':player.hp>25?'#ffd36b':'#ff5d6c';
+  ctx.fillStyle=hpc; roundRect(20,20,160*Math.max(0,player.hp)/player.maxhp,14,6); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.font='bold 13px Trebuchet MS'; ctx.textAlign='left';
+  ctx.fillText('❤ '+Math.max(0,Math.ceil(player.hp)),186,32);
+  ctx.restore();
+
+  // 레벨 / 점수
+  ctx.save();
+  ctx.fillStyle='rgba(10,16,32,0.7)'; roundRect(W-176,14,162,26,8); ctx.fill();
+  ctx.fillStyle='#bfe0ff'; ctx.font='bold 14px Trebuchet MS'; ctx.textAlign='left';
+  ctx.fillText(`LV ${level}/8`,W-168,32);
+  ctx.fillText(`★ ${score}`,W-104,32);
+  ctx.restore();
+
+  // 진행 게이지
+  const pct=Math.min(1,levelProgress/levelTarget);
+  ctx.save();
+  ctx.fillStyle='rgba(10,16,32,0.6)'; roundRect(14,46,W-28,10,5); ctx.fill();
+  ctx.fillStyle='#7fd0ff'; roundRect(14,46,(W-28)*pct,10,5); ctx.fill();
+  ctx.fillStyle='#cfe2ff'; ctx.font='10px Trebuchet MS'; ctx.textAlign='center';
+  ctx.fillText(level<LEVELS?'다음 레벨까지':'집까지', W/2, 64+ (pct>0.5?-12:14));
+  ctx.restore();
+
+  // 총 레벨 표시
+  if(gunLevel>1){
+    ctx.save(); ctx.fillStyle='#ffd36b'; ctx.font='bold 13px Trebuchet MS'; ctx.textAlign='center';
+    ctx.fillText('🔫 x'+gunLevel+(gunTimer? ' ('+Math.ceil(gunTimer/60)+'s)':''), W/2, H-14);
+    ctx.restore();
+  }
+
+  // 🎤 마이크 음량 미터 + 속도 (왼쪽 아래)
+  ctx.save();
+  const mx=16, my=H-56, mw=150, mh=14;
+  ctx.fillStyle='rgba(10,16,32,0.7)'; roundRect(mx-6,my-20,mw+12,44,10); ctx.fill();
+  ctx.fillStyle='#cfe2ff'; ctx.font='bold 12px Trebuchet MS'; ctx.textAlign='left';
+  if(Audio.micReady){
+    const v=player?player.micVol||0:0;
+    ctx.fillText('🎤 소리치면 슬로우모션! 🐌', mx, my-6);
+    ctx.fillStyle='#22304e'; roundRect(mx,my,mw,mh,7); ctx.fill();
+    const col = v>0.5? '#ff8a5c' : v>0.25? '#ffd36b' : '#7dff9b';
+    ctx.fillStyle=col; roundRect(mx,my,mw*Math.min(1,v),mh,7); ctx.fill();
+    // 속도 배수
+    const mult=(player?(player.curSpeed/player.speed):1);
+    ctx.fillStyle='#fff'; ctx.font='bold 11px Trebuchet MS';
+    ctx.fillText('속도 x'+mult.toFixed(1), mx+mw-56, my+11);
+  } else {
+    ctx.fillText('🎤 마이크 꺼짐 (권한 거부됨)', mx, my+8);
+  }
+  ctx.restore();
+}
+
+/* 유틸 */
+function roundRect(x,y,w,h,r){ ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function drawWheel(x,y,r){
+  ctx.fillStyle='#141414'; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill();
+  ctx.strokeStyle='#2b2b2b'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.stroke();
+  ctx.fillStyle='#3a3a3a'; ctx.beginPath(); ctx.arc(x,y,r*0.5,0,7); ctx.fill();
+  ctx.fillStyle='#888'; ctx.beginPath(); ctx.arc(x,y,r*0.2,0,7); ctx.fill();
+}
+
+/* =======================================================================
+   루프
+   ======================================================================= */
+let last=0;
+function frame(t){
+  update();
+  draw();
+  requestAnimationFrame(frame);
+}
+roadY=0;
+requestAnimationFrame(frame);
+
+/* =======================================================================
+   화면 전환 / 버튼
+   ======================================================================= */
+const screens=['titleScreen','levelScreen','overScreen','winScreen'];
+function hideAll(){ screens.forEach(s=>document.getElementById(s).classList.add('hidden')); }
+function show(id){ hideAll(); document.getElementById(id).classList.remove('hidden'); }
+
+function begin(){
+  Audio.startMusic();
+  startMedia();      // 📷🎤 카메라·마이크 켜기 (권한 요청)
+  resetGame();
+}
+document.getElementById('startBtn').onclick=begin;
+document.getElementById('retryBtn').onclick=begin;
+document.getElementById('winRetryBtn').onclick=begin;
+document.getElementById('muteBtn').onclick=function(){
+  const m=Audio.toggleMute(); this.textContent=m?'🔇':'🔊';
+};
+</script>
+</body>
+</html>
