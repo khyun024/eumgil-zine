@@ -644,19 +644,8 @@
       photos:[['gam_laptop', '7/19 3기', '노트북을 펴고 한 쪽짜리 게임을 만들었습니다.'], ['gam_roof', '7/19 4기', '4기는 해 질 무렵 옥상에 올라갔습니다.'], ['gam_note', '7/4 1기', '게임에 쓰는 쪽지를 나눠 가졌습니다.'], ['gam_stairs', '7/4 1기', '김나영이 고른 계단을 다 같이 올랐습니다.'], ['game2', '7/4 1기', '만든 사람 설명을 듣고 그 자리에서 해 봤습니다.'], ['guide2', '7/4 1기', '만든 사람이 자기 게임을 켰습니다.'], ['final1', '7/4 2기', '청소년 기수도 마지막 날 다 같이 게임을 켰습니다.'], ['gam_weave', '8/2 3기', '〈우연의 픽셀 : 산책 직조기〉 첫 화면입니다.'], ['gam_walkers', '8/2 3기', '한혜지의 〈산책자들 Walkers〉를 각자 휴대폰에 켰습니다.'], ['gam_bscene', '8/2 3기', '최예지의 〈B-SCENE〉입니다.'], ['gam_night', '8/2 4기', '밤 골목에서 서로의 게임을 해 봤습니다.'], ['gam_view', '8/2 4기', '서로의 게임을 하면서 옥상까지 갔습니다.']] } ] };
   // 게임 없이 이름만 적는 산책자(마지막 회차에 나오지 못한 사람). 청소년 기수는 이미 공개한 이름만 쓴다
   const REST = { 1:['손대한'], 2:['외 1명'], 3:['김선민', '채은'], 4:[] };
-  // 글 고치기: 같은 폴더의 text.txt에 적힌 항목만 덮어쓴다. 파일이 없거나 항목 이름이 틀리면 여기 적힌 글을 그대로 쓴다
-  const TEXTS = () => { const m = new Map(), flat = v => v.replace(/\s*\n\s*/g, ' ').trim(),
-      paras = (o, k) => ({ get:() => o[k].join('\n\n'), set:v => { o[k] = v.split(/\n\s*\n/).map(flat).filter(Boolean); } }), line = (o, k) => ({ get:() => o[k] || '', set:v => { o[k] = flat(v); } });
-    m.set('소개', paras(PROGRAM, 'intro')); m.set('기획 질문', line(PROGRAM.why, 'q')); m.set('기획 글', paras(PROGRAM.why, 'p')); m.set('준비 과정 머리글', line(PROGRAM.prep, 'lead'));
-    PROGRAM.prep.rows.forEach(r => m.set('준비: ' + r.t, line(r, 'd'))); m.set('회차 순서', line(PROGRAM, 'order')); PROGRAM.sessions.forEach(r => m.set('회차: ' + r.t, line(r, 'd')));
-    m.set('산책자들', line(PROGRAM, 'note')); m.set('산책 이끔이', line(PROGRAM, 'makers'));
-    TOWERS.forEach(t => { if (t.game && t.game.url) { m.set('게임: ' + t.game.title, line(t.game, 'desc')); m.set('규칙: ' + t.game.title, line(t.game, 'rule')); } }); return m; };
-  fetch('text.txt', { cache:'no-store' }).then(r => r.ok ? r.text() : '').catch(() => '').then(txt => { const m = TEXTS(), a = (txt || '').replace(/^\uFEFF/, '').replace(/\r/g, '').split(/^\[([^\]\n]+)\][ \t]*$/m);
-    for (let i = 1; i < a.length; i += 2) { const k = a[i].trim(), v = (a[i + 1] || '').split('\n').filter(l => !/^#/.test(l)).join('\n').trim(); if (m.has(k) && v) m.get(k).set(v); }
-    if (/[?&]textdump/.test(location.search)) { const pre = document.createElement('pre'); pre.id = 'textdump'; pre.style.cssText = 'white-space:pre-wrap;padding:20px;font:14px/1.7 sans-serif'; pre.textContent = [...m].map(([k, o]) => `[${k}]\n${o.get()}\n`).join('\n'); document.body.innerHTML = ''; document.body.appendChild(pre); document.body.style.overflow = 'auto'; return; }
-    if (txt && archOpen()) renderArch(); TX = m; if (location.hash === '#admin') openAdmin(); });
   // 관리자 모드: 주소 끝에 #admin을 붙이면 열린다. 글을 고쳐 text.txt로 저장한다. 저장에는 대표의 GitHub 토큰이 필요하고, 토큰은 이 브라우저에만 남는다
-  let TX = null; const REPO = 'khyun024/eumgil-zine', TPATH = 'riso/text.txt', TKEY = 'swc-admin-token',
+  const REPO = 'khyun024/eumgil-zine', TPATH = 'riso/text.txt', TKEY = 'swc-admin-token',
     THEAD = '# 수상한 산책클럽 결과 페이지의 글입니다. 이 파일을 고치면 홈페이지 글이 바뀝니다.\n#\n# 고치는 법\n# - [대괄호] 줄은 항목 이름입니다. 이 줄은 고치거나 지우지 마세요.\n# - 항목 이름 아래의 글만 고칩니다.\n# - [소개]와 [기획 글]은 빈 줄을 넣으면 문단이 나뉩니다. 다른 항목은 한 문단입니다.\n# - 항목의 글을 모두 지우면 원래 글이 그대로 나옵니다.\n# - #으로 시작하는 줄은 홈페이지에 나오지 않습니다.\n# - 홈페이지 주소 끝에 #admin을 붙이면 화면에서 고칠 수도 있습니다.\n\n';
   // 로그인: 아이디와 비밀번호는 여기에 그대로 적지 않고 해시만 둔다. 이 로그인은 편집 화면을 여는 용도이고, 실제 저장 권한은 GitHub 토큰이 가진다
   const ADMH = 'bc1173f51b609e7daac8ac7b1fc079552ee98c19a111e6a169d5f6c9928c22ba', admOk = () => { try { return sessionStorage.getItem('swc-admin-ok') === '1'; } catch (e) { return false; } };
@@ -677,9 +666,9 @@
     el.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#f3f1ea;color:#1a1a1a;overflow:auto;font:15px/1.6 Pretendard,system-ui,sans-serif';
     const multi = k => k === '소개' || k === '기획 글', tok = (() => { try { return localStorage.getItem(TKEY) || ''; } catch (e) { return ''; } })();
     el.innerHTML = `<style>#adm .in{max-width:860px;margin:0 auto;padding:18px 16px 120px}#adm h2{margin:0 0 4px;font-size:22px;color:var(--pb)}#adm label{display:block;margin:18px 0 4px;font-weight:700;color:var(--pb)}#adm textarea,#adm input{width:100%;box-sizing:border-box;border:2px solid var(--pb);background:#fff;padding:9px 10px;font:inherit;border-radius:0}#adm textarea{resize:vertical}#adm .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:3px solid var(--pb);padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}#adm button{font:inherit;font-weight:700;border:2px solid var(--pb);background:#fff;color:var(--pb);padding:9px 14px;cursor:pointer}#adm button.go{background:var(--pb);color:#fff}#adm .msg{flex-basis:100%;text-align:center;font-size:14px;min-height:1.4em}#adm small{color:#555}#adm details{margin:14px 0;padding:10px 12px;border:2px dashed var(--pb);background:#fff}#adm summary{cursor:pointer;font-weight:700;color:var(--pb)}</style>
-      <div class="in"><h2>관리자 모드</h2><small>글을 고친 뒤 아래 “저장해서 올리기”를 누르면 1~2분 뒤 홈페이지에 반영됩니다. 칸을 비우면 원래 글이 나옵니다.</small>
+      <div class="in"><h2>관리자 모드</h2><small>글을 고친 뒤 아래 “저장해서 올리기”를 누르면 1~2분 뒤 홈페이지에 반영됩니다. 묶음 이름을 누르면 항목이 펼쳐집니다. 칸을 비우면 원래 글이 나옵니다. 지도에 적힌 이름은 저장한 뒤 새로 고쳐야 바뀝니다.</small>
       <details${tok ? '' : ' open'}><summary>저장용 GitHub 토큰</summary><small>처음 한 번만 넣으면 됩니다. 이 브라우저에만 저장되고 저장할 때 GitHub로만 보냅니다. 공용 컴퓨터에서는 넣지 마세요.</small><input id="admTok" type="password" autocomplete="off" placeholder="github_pat_로 시작하는 토큰" value=""><button id="admForget" type="button" style="margin-top:8px">이 브라우저에서 토큰 지우기</button></details>
-      ${[...TX].map(([k, o], i) => `<label for="admF${i}">${esc(k)}${multi(k) ? ' <small>(빈 줄로 문단을 나눕니다)</small>' : ''}</label><textarea id="admF${i}" data-k="${esc(k)}" rows="${Math.min(14, Math.max(2, Math.ceil(o.get().length / 60) + (multi(k) ? 2 : 0)))}">${esc(o.get())}</textarea>`).join('')}</div>
+      ${(() => { let h = '', g = null, i = 0; for (const [k, o] of TX) { if (o.grp !== g) { h += (g === null ? '' : '</details>') + `<details class="grp"><summary>${esc(o.grp)}</summary>`; g = o.grp; } const v = o.get(); h += `<label for="admF${i}">${o.img ? `<img src="photos/t/${o.img}.jpg" alt="" loading="lazy" style="display:block;width:132px;margin-bottom:4px;border:2px solid var(--pb)">` : ''}${esc(k)}${o.multi ? ' <small>(빈 줄로 문단을 나눕니다)</small>' : ''}</label><textarea id="admF${i}" data-k="${esc(k)}" rows="${Math.min(14, Math.max(1, Math.ceil(v.length / 60) + (o.multi ? 2 : 0)))}">${esc(v)}</textarea>`; i++; } return h + '</details>'; })()}</div>
       <div class="bar"><div class="msg" id="admMsg" role="status"></div><button class="go" id="admSave" type="button">저장해서 올리기</button><button id="admPrev" type="button">저장하지 않고 미리 보기</button><button id="admCopy" type="button">글 전체 복사</button><button id="admClose" type="button">닫기</button></div>`;
     document.body.appendChild(el); if (tok) el.querySelector('#admTok').value = tok;
     const msg = t => { el.querySelector('#admMsg').textContent = t; }, apply = () => { el.querySelectorAll('textarea').forEach(t => { const v = t.value.trim(); if (v) TX.get(t.dataset.k).set(v); }); if (archOpen()) renderArch(); },
@@ -696,6 +685,24 @@
         try { localStorage.setItem(TKEY, t); } catch (e) {} msg('저장했습니다. 1~2분 뒤 홈페이지에 반영됩니다.'); } catch (e) { msg(e.message || '저장하지 못했습니다.'); } }; }
   addEventListener('hashchange', () => { if (location.hash === '#admin') openAdmin(); });
   const LEADS = [['이광현', '기획 총괄, 주강사, AI 코딩과 웹 도구'], ['이우경', '주강사, 게임 규칙 강의, 이미지 포착 게임 진행'], ['백서윤', '주강사, 도시게임과 장소특정형 게임 강의']];
+  // 글 고치기: 같은 폴더의 text.txt에 적힌 항목만 덮어쓴다. 파일이 없거나 항목 이름이 틀리면 여기 적힌 글을 그대로 쓴다. 화면을 그리기 전에 읽어야 지도 이름표에도 반영된다
+  const TEXTS = () => { const m = new Map(), flat = v => v.replace(/\s*\n\s*/g, ' ').trim(); let grp = '';
+    const add = (k, o, key, x) => m.set(k, Object.assign({ grp, get:() => (x && x.multi ? o[key].join('\n\n') : o[key] || ''), set:v => { o[key] = x && x.multi ? v.split(/\n\s*\n/).map(flat).filter(Boolean) : flat(v); } }, x || {})),
+      pics = (pre, list) => list.forEach((ph, i) => { add(`${pre} 사진 ${i + 1} 날짜 표시`, ph, 1, { img:ph[0] }); add(`${pre} 사진 ${i + 1} 설명`, ph, 2); }),
+      rows = (pre, when, L) => L.forEach((r, i) => { const q = `${pre} ${i + 1}`; add(q + ' 제목', r, 't'); add(`${q} ${when}`, r, 'when'); add(q + ' 글', r, 'd'); pics(q, r.photos); });
+    grp = '프로그램 소개와 기획'; add('소개', PROGRAM, 'intro', { multi:true }); add('기획 질문', PROGRAM.why, 'q'); add('기획 글', PROGRAM.why, 'p', { multi:true }); pics('기획', PROGRAM.why.photos);
+    grp = '준비 과정'; add('준비 과정 머리글', PROGRAM.prep, 'lead'); rows('준비', '시기', PROGRAM.prep.rows);
+    grp = '다섯 가지 산책'; add('회차 순서', PROGRAM, 'order'); rows('회차', '날짜', PROGRAM.sessions);
+    grp = '산책자들과 산책 이끔이'; add('산책자들', PROGRAM, 'note'); ORDER.forEach(c => { add(`${c}기 구성`, COHORTS[c], 'who'); add(`${c}기 일정`, COHORTS[c], 'when'); });
+    add('산책 이끔이', PROGRAM, 'makers'); LEADS.forEach((l, i) => { add(`이끔이 ${i + 1} 이름`, l, 0); add(`이끔이 ${i + 1} 역할`, l, 1); });
+    TOWERS.forEach(t => { if (!(t.game && t.game.url)) return; grp = `게임 ${t.n}: ${t.game.title}`; const q = '게임 ' + t.n;
+      add(q + ' 제목', t.game, 'title'); add(q + ' 만든 사람', t.game, 'author'); add(q + ' 장소 이름', t, 'name'); add(q + ' 발자국 글', t, 'foot'); add(q + ' 설명', t.game, 'desc'); add(q + ' 규칙', t.game, 'rule'); }); return m; };
+  let TX = null; { let txt = ''; try { const x = new XMLHttpRequest(); x.open('GET', 'text.txt?t=' + Date.now(), false); x.send(); if (x.status === 200) txt = x.responseText; } catch (e) {}
+    TOWERS.forEach(t => { if (t.game) t.game.th = THUMBS[t.game.title]; });   // 대표 화면은 제목을 고치기 전에 짝지어 둔다
+    const m = TEXTS(), a = txt.replace(/^\uFEFF/, '').replace(/\r/g, '').split(/^\[([^\]\n]+)\][ \t]*$/m);
+    for (let i = 1; i < a.length; i += 2) { const k = a[i].trim(), v = (a[i + 1] || '').split('\n').filter(l => !/^#/.test(l)).join('\n').trim(); if (m.has(k) && v) m.get(k).set(v); }
+    TX = m; if (/[?&]textdump/.test(location.search)) setTimeout(() => { const pre = document.createElement('pre'); pre.id = 'textdump'; pre.style.cssText = 'white-space:pre-wrap;padding:20px;font:14px/1.7 sans-serif'; pre.textContent = [...m].map(([k, o]) => `[${k}]\n${o.get()}\n`).join('\n'); document.body.innerHTML = ''; document.body.appendChild(pre); document.body.style.overflow = 'auto'; }, 0);
+    else if (location.hash === '#admin') setTimeout(() => openAdmin(), 0); }
   // 거점 위치: 집을 중심으로 빙글빙글 돌아 나가는 소용돌이 위에 놓는다
   const SX = 1.7, TH0 = 0.9, TURNS = 2.25, R0 = 215, R1 = 715;
   const spiralAt = f => { const th = TH0 + f * TURNS * Math.PI * 2, r = R0 + (R1 - R0) * f; return [HOUSE[0] + Math.cos(th) * r * SX, HOUSE[1] + Math.sin(th) * r]; };
@@ -1205,7 +1212,7 @@
   function memoOpen() { return memo.classList.contains('open'); }
   function openMemo(t) {   // 거점에 닿으면 바로 열리고, 열리는 순간 찾은 것으로 기록된다
     cur = t; const g = t.game, fresh = !planted(t.id); SFX.page(); target = null; keys = { l:0, r:0, u:0, d:0 };
-    const th = THUMBS[g.title], gb = th ? ` class="gamebox thumb" id="gamebox" style="background-image:url(thumbs/${th}.jpg),repeating-linear-gradient(90deg,transparent 0 5px,rgba(78,156,72,.28) 5px 7px)"` : ' class="gamebox" id="gamebox"';
+    const th = g.th, gb = th ? ` class="gamebox thumb" id="gamebox" style="background-image:url(thumbs/${th}.jpg),repeating-linear-gradient(90deg,transparent 0 5px,rgba(78,156,72,.28) 5px 7px)"` : ' class="gamebox" id="gamebox"';
     body.innerHTML = `<span class="lab">${COHORTS[t.cohort].name} | ${esc(t.name)}</span>
       <h2>〈${esc(g.title)}〉</h2>
       <div class="meta who">산책자 | ${esc(g.author)}</div>
@@ -1237,7 +1244,7 @@
   pview.addEventListener('click', e => { if (Date.now() - pvSwiped < 400) return; if (e.target.closest('#pvP')) pvShow(pvI - 1); else if (e.target.closest('#pvN') || e.target.id === 'pvImg') pvShow(pvI + 1); else pvClose(); });
   pview.addEventListener('touchstart', e => { pvX0 = e.touches[0].clientX; }, { passive:true });
   pview.addEventListener('touchend', e => { if (pvX0 == null) return; const dx = e.changedTouches[0].clientX - pvX0; pvX0 = null; if (Math.abs(dx) > 48) { pvSwiped = Date.now(); pvShow(pvI + (dx < 0 ? 1 : -1)); } }, { passive:true });
-  function workCard(t) { const g = t.game, th = THUMBS[g.title];
+  function workCard(t) { const g = t.game, th = g.th;
     return `<article class="wcard"><div class="th${th ? '' : ' none'}"${th ? ` style="background-image:url(thumbs/${th}.jpg)"` : ''} data-play="${t.id}" role="button" tabindex="0" aria-label="${esc(g.title)} 열기"></div><div class="tx"><span class="pl">${esc(t.name)}</span><b class="ti">〈${esc(g.title)}〉</b><span class="by">${esc(g.author)}</span><p>${esc(g.desc)}</p>${g.rule ? `<span class="q">“${esc(g.rule)}”</span>` : ''}<div class="act"><button class="lnk play" data-play="${t.id}">${g.win ? '새 창에서 하기 ↗' : '게임 하기'}</button>${(g.more || []).map(([n, u]) => `<a class="lnk" href="${u}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join('')}</div></div></article>`; }
   function renderArch() { const made = TOWERS.filter(t => t.game.url), links = L => `<ul class="alist">${L.map(([n, u]) => `<li><a class="lnk" href="${u}" target="_blank" rel="noopener">${esc(n)} ↗</a></li>`).join('')}</ul>`;
     arch.querySelectorAll('.atabs button').forEach(b => { const on = b.dataset.tab === archTab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
